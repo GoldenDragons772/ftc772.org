@@ -43,7 +43,7 @@ const Botsune1 = () => {
         <div className="border-b border-white/10 pb-16 md:pb-20 lg:pb-28">
           <div className="-mx-4 flex flex-wrap-reverse items-center">
             <div className="w-full px-4 lg:w-1/2">
-              <div ref={ref} className="rounded-md border border-white/10 bg-black/60 p-6 shadow-[0_0_35px_rgba(0,0,0,0.45)] mb-6">
+              <div ref={ref} className="glass-panel rounded-[28px] p-6 sm:p-8 mb-6">
                 <SectionTitle
                   title="Botsune Miku II"
                   paragraph="Botsune Miku II is the second iteration robot for Golden Dragons' 2025-26 season. 

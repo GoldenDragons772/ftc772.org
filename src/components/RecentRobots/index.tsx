@@ -64,18 +64,20 @@ const RecentRobots = () => {
     <section className="relative overflow-hidden py-12 md:py-16">
       <div className="container relative z-10">
         {/* Section Header */}
-        <div className="mb-4 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.2em] text-white/50">
-          <span className="text-[#FFBA24]">02</span> The Build
-        </div>
-        <div className="flex flex-wrap items-end justify-between gap-6">
-          <h2
-            className="text-4xl lowercase leading-[0.95] tracking-[0.06em] md:text-5xl lg:text-6xl"
-            style={{ fontFamily: '"Supercharge Expand", sans-serif' }}
-          >
-            <span className="text-white">Our latest</span>
-            <br />
-            <span className="text-[#FFBA24]">creations.</span>
-          </h2>
+        <div className="glass-panel flex flex-wrap items-end justify-between gap-6 rounded-[28px] px-6 py-6 sm:px-8 sm:py-7">
+          <div>
+            <div className="mb-4 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.2em] text-white/50">
+              <span className="text-[#FFBA24]">02</span> The Build
+            </div>
+            <h2
+              className="text-4xl lowercase leading-[0.95] tracking-[0.06em] md:text-5xl lg:text-6xl"
+              style={{ fontFamily: '"Supercharge Expand", sans-serif' }}
+            >
+              <span className="text-white">Our latest</span>
+              <br />
+              <span className="text-[#FFBA24]">creations.</span>
+            </h2>
+          </div>
           <Link href="/robot/" className="glass-btn-ghost mb-2">
             All Robots <span className="text-lg">→</span>
           </Link>

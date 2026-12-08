@@ -90,10 +90,10 @@ export default function TeamsNetwork() {
       <div className="container relative z-10">
         {/* Section Header */}
         <div className="mb-8 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
-          <div>
+          <div className="glass-panel max-w-2xl rounded-[28px] px-6 py-5 sm:px-8 sm:py-6">
             <div className="mb-3 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.25em] text-[#FFBA24]">
               <span className="h-2 w-2 rounded-full bg-[#FFBA24] animate-pulse" />
-              <span>03</span>
+              <span>04</span>
               <span>Connected Alliances</span>
             </div>
             <h2
@@ -109,14 +109,13 @@ export default function TeamsNetwork() {
           </div>
 
           {/* View Switcher: Map View & Directory View */}
-          <div className="flex items-center gap-2 rounded-full border border-white/10 bg-black/40 p-1 backdrop-blur-md">
+          <div className="glass-pill flex items-center gap-2 rounded-full p-1">
             <button
               onClick={() => setViewMode("map")}
-              className={`flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold tracking-wider uppercase transition-all duration-300 ${
-                viewMode === "map"
-                  ? "bg-[#FFBA24] text-black shadow-lg shadow-[#FFBA24]/30"
-                  : "text-white/60 hover:text-white"
-              }`}
+              className={`flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold tracking-wider uppercase transition-all duration-300 ${viewMode === "map"
+                ? "bg-[#FFBA24] text-black shadow-lg shadow-[#FFBA24]/30"
+                : "text-white/60 hover:text-white"
+                }`}
             >
               <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                 <circle cx="12" cy="12" r="10" />
@@ -126,11 +125,10 @@ export default function TeamsNetwork() {
             </button>
             <button
               onClick={() => setViewMode("directory")}
-              className={`flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold tracking-wider uppercase transition-all duration-300 ${
-                viewMode === "directory"
-                  ? "bg-white text-black shadow-lg shadow-white/30"
-                  : "text-white/60 hover:text-white"
-              }`}
+              className={`flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold tracking-wider uppercase transition-all duration-300 ${viewMode === "directory"
+                ? "bg-white text-black shadow-lg shadow-white/30"
+                : "text-white/60 hover:text-white"
+                }`}
             >
               <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                 <line x1="8" y1="6" x2="21" y2="6" />
@@ -183,11 +181,10 @@ export default function TeamsNetwork() {
                   <button
                     key={cp.id}
                     onClick={() => setSelectedCountryId(cp.id)}
-                    className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold tracking-wider transition-all duration-200 ${
-                      selectedCountryId === cp.id
-                        ? "border border-[#FFBA24] bg-[#FFBA24]/20 text-[#FFD876] shadow-sm shadow-[#FFBA24]/20"
-                        : "border border-white/10 bg-white/5 text-white/60 hover:border-white/25 hover:text-white"
-                    }`}
+                    className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold tracking-wider transition-all duration-200 ${selectedCountryId === cp.id
+                      ? "border border-[#FFBA24] bg-[#FFBA24]/20 text-[#FFD876] shadow-sm shadow-[#FFBA24]/20"
+                      : "border border-white/10 bg-white/5 text-white/60 hover:border-white/25 hover:text-white"
+                      }`}
                   >
                     <span>{cp.flag}</span>
                     <span>{cp.name}</span>
@@ -263,7 +260,7 @@ export default function TeamsNetwork() {
                             strokeWidth={isSelected ? 2.2 : 1.1}
                             filter={isSelected ? "url(#goldGlow)" : undefined}
                           >
-                            <title suppressHydrationWarning>{country.name} ({countryPins.find((p) => p.id === country.partnerId)?.count} Teams)</title>
+                            <title suppressHydrationWarning>{`${country.name} (${countryPins.find((p) => p.id === country.partnerId)?.count ?? 0} Teams)`}</title>
                           </path>
                         );
                       }
@@ -401,21 +398,19 @@ export default function TeamsNetwork() {
                                     width={pillWidth}
                                     height="18"
                                     rx="9"
-                                    className={`transition-all duration-200 ${
-                                      isSelected
-                                        ? "fill-[#FFBA24] stroke-white"
-                                        : "fill-black/85 stroke-white/20 group-hover/pin:stroke-[#FFBA24]/60"
-                                    }`}
+                                    className={`transition-all duration-200 ${isSelected
+                                      ? "fill-[#FFBA24] stroke-white"
+                                      : "fill-black/85 stroke-white/20 group-hover/pin:stroke-[#FFBA24]/60"
+                                      }`}
                                     strokeWidth={1}
                                     filter={isSelected ? "drop-shadow(0 2px 8px rgba(255, 186, 36, 0.5))" : undefined}
                                   />
                                   <text
                                     textAnchor="middle"
                                     y="3.5"
-                                    className={`text-[9.5px] font-bold tracking-wider transition-colors duration-200 select-none ${
-                                      isSelected ? "fill-black" : "fill-white/90 group-hover/pin:fill-[#FFBA24]"
-                                    }`}
-                                    style={{ fontFamily: "sans-serif" }}
+                                    className={`text-[9.5px] font-bold tracking-wider transition-colors duration-200 select-none ${isSelected ? "fill-black" : "fill-white/90 group-hover/pin:fill-[#FFBA24]"
+                                      }`}
+                                    style={{ fontFamily: '"Montserrat", sans-serif' }}
                                   >
                                     {cp.label}
                                   </text>
@@ -430,7 +425,7 @@ export default function TeamsNetwork() {
                 </svg>
 
                 {/* Interactive Selected Country Roster Card (Floating on Map) */}
-                <div className="absolute bottom-3 right-3 sm:bottom-4 sm:right-4 z-30 max-w-[calc(100%-24px)] sm:max-w-sm rounded-2xl border border-white/15 bg-black/80 p-4 backdrop-blur-xl shadow-2xl transition-all duration-300">
+                <div className="glass-panel-strong absolute bottom-3 right-3 sm:bottom-4 sm:right-4 z-30 max-w-[calc(100%-24px)] sm:max-w-sm rounded-2xl p-4 transition-all duration-300">
                   <div className="mb-2.5 flex items-center justify-between border-b border-white/10 pb-2">
                     <div className="flex items-center gap-2">
                       <span className="text-xl">{selectedCountry.flag}</span>

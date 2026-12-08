@@ -21,7 +21,7 @@ const Breadcrumb = ({
         <div className="container">
           <div className="-mx-4 flex flex-wrap items-start">
             <div className="w-full px-4 md:w-8/12 lg:w-7/12">
-              <div className="mb-8 max-w-[570px] md:mb-0 lg:mb-12">
+              <div className="glass-panel mb-8 max-w-[600px] rounded-[28px] px-6 py-5 sm:px-8 sm:py-6 md:mb-0 lg:mb-12">
                 {subtitle ? (
                   <div
                     className={`mb-3 text-xs font-semibold uppercase tracking-[0.35em] text-yellow ${subtitleClassName ?? ""}`}
@@ -42,7 +42,7 @@ const Breadcrumb = ({
             </div>
             <div className="w-full px-4 md:w-4/12 lg:w-5/12">
               <div className="flex items-start justify-end text-end md:mt-[34px] lg:mt-[38px]">
-                <ul className="flex items-center md:justify-end">
+                <ul className="glass-pill inline-flex items-center rounded-full px-4 py-2 md:justify-end">
                   <li className="flex items-center">
                     <Link
                       href="/"

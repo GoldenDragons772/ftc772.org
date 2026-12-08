@@ -624,8 +624,8 @@ export default function SponsorPageClient() {
         background: lerpedTheme.bgGradient,
       }}
     >
-      {/* Background Grid Hill matching other pages */}
-      <div className="pointer-events-none absolute inset-0 bg-triangle-mesh bg-cover bg-top opacity-35 blur-[2px] scale-[1.02]" />
+      {/* Crisp mesh background for Liquid Glass refraction */}
+      <div className="pointer-events-none fixed inset-0 bg-triangle-mesh bg-cover bg-top opacity-55" />
 
       {/* Dynamic ambient orb matching current lerped tier theme */}
       <div
@@ -650,10 +650,9 @@ export default function SponsorPageClient() {
           <div className="mb-14 flex justify-center">
             <a
               href="#how-to-sponsor"
-              className="group flex items-center gap-4 rounded-full border px-8 py-3.5 backdrop-blur-xl transition-all duration-300 hover:scale-105"
+              className="glass-pill group flex items-center gap-4 rounded-full px-8 py-3.5 transition-all duration-300 hover:scale-105"
               style={{
                 borderColor: `${lerpedTheme.hex}55`,
-                backgroundColor: "rgba(10, 10, 10, 0.7)",
                 boxShadow: `0 10px 30px -10px ${lerpedTheme.glow}`,
               }}
             >
@@ -679,7 +678,7 @@ export default function SponsorPageClient() {
           <section className="mb-24">
             <div className="mx-auto max-w-4xl">
               {/* Slider Header */}
-              <div className="mb-8 text-center">
+              <div className="glass-panel mx-auto mb-8 max-w-2xl rounded-[28px] px-6 py-5 sm:px-8 sm:py-6 text-center">
                 <h2
                   className="text-3xl sm:text-4xl md:text-5xl lowercase tracking-wider text-white"
                   style={{ fontFamily: '"Supercharge Straight Expand", sans-serif' }}
@@ -692,7 +691,7 @@ export default function SponsorPageClient() {
               </div>
 
               {/* Tier Navigation Tabs */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-1.5 rounded-2xl border border-white/10 bg-black/60 backdrop-blur-xl mb-6 shadow-2xl">
+              <div className="glass-panel grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-1.5 rounded-2xl mb-6">
                 {tiers.map((tier, idx) => {
                   const isActive = idx === activeTierIndex;
                   return (
@@ -861,11 +860,10 @@ export default function SponsorPageClient() {
 
               {/* Active Tier Interactive Card */}
               <div
-                className="relative overflow-hidden rounded-[32px] border p-8 md:p-12 transition-all duration-300 shadow-2xl backdrop-blur-2xl"
+                className="glass-panel-strong relative overflow-hidden rounded-[32px] p-8 md:p-12 transition-all duration-300"
                 style={{
-                  backgroundColor: "rgba(12, 12, 12, 0.75)",
                   borderColor: `${lerpedTheme.hex}55`,
-                  boxShadow: `0 30px 80px -20px ${lerpedTheme.glow}, inset 0 1px 0 rgba(255, 255, 255, 0.1)`,
+                  boxShadow: `0 30px 80px -20px ${lerpedTheme.glow}, inset 0 1px 0 rgba(255, 255, 255, 0.14)`,
                 }}
               >
                 {/* Glowing Corner Ambient */}
@@ -993,7 +991,7 @@ export default function SponsorPageClient() {
               <div className="mt-8 text-center">
                 <button
                   onClick={() => setShowMatrix(!showMatrix)}
-                  className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-white/60 hover:text-white transition-colors"
+                  className="glass-pill inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.2em] text-white/75 hover:text-white transition-colors"
                 >
                   <span>{showMatrix ? "Hide" : "View"} Full Side-by-Side Comparison Table</span>
                   <span className="text-base">{showMatrix ? "▲" : "▼"}</span>
@@ -1057,7 +1055,7 @@ export default function SponsorPageClient() {
           {/* FUNDING PURPOSES / WHERE YOUR DONATION GOES          */}
           {/* ═══════════════════════════════════════════════════════ */}
           <section className="mb-24">
-            <div className="mb-10 text-center">
+            <div className="glass-panel mx-auto mb-10 max-w-2xl rounded-[28px] px-6 py-5 sm:px-8 sm:py-6 text-center">
               <span
                 className="text-xs font-semibold uppercase tracking-[0.3em] transition-colors duration-300"
                 style={{ color: lerpedTheme.hex }}
@@ -1119,7 +1117,7 @@ export default function SponsorPageClient() {
           {/* CURRENT SPONSORS / PARTNERS WALL                     */}
           {/* ═══════════════════════════════════════════════════════ */}
           <section className="mb-24">
-            <div className="mb-10 text-center">
+            <div className="glass-panel mx-auto mb-10 max-w-2xl rounded-[28px] px-6 py-5 sm:px-8 sm:py-6 text-center">
               <span
                 className="text-xs font-semibold uppercase tracking-[0.3em] transition-colors duration-300"
                 style={{ color: lerpedTheme.hex }}

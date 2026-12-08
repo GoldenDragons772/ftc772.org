@@ -195,22 +195,6 @@ const teamData: Team[] = [
     bio: "Hi! In GD - specifically software - I look forward most to learning in a hands-on manner, as well as being part of a wonderful community. Outside of robotics, I enjoy playing the flute, reading books about history/philosophy, and hiking mountains when possible."
   },
   {
-    id: 25,
-    image: "evelyn.jpg",
-    name: "Evelyn",
-    role: ["Outreach", "Mechanical"],
-    type: "member",
-    bio: "Hiii! I'm Evelyn :D former member of the FRC teams 3490 and 11424! I'm so excited to be on 772 this year and learn how it differs from FRC. Aside from robotics, I like doing music and art stuff, including violin, drawing, and crochet. Also reading fantasy, if I happen to have time."
-  },
-  {
-    id: 27,
-    image: "ganesh.jpg",
-    name: "Ganesh",
-    role: ["Mechanical", "Outreach"],
-    type: "member",
-    bio: "Hey, I'm Ganesh, and this is my first year with the Golden Dragons! I am on mech and am very excited to get to work on another shooter game this season."
-  },
-  {
     id: 28,
     image: "ginger.jpg",
     name: "Ginger",

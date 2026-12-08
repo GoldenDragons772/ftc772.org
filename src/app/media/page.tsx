@@ -425,8 +425,8 @@ export default function MediaPage() {
   return (
     <>
       <div className="relative min-h-screen overflow-hidden bg-transparent">
-        {/* Subtle mesh background accent */}
-        <div className="pointer-events-none absolute inset-0 bg-triangle-mesh bg-cover bg-center opacity-30 blur-[2px] scale-[1.02]" />
+        {/* Crisp mesh background for Liquid Glass refraction */}
+        <div className="pointer-events-none fixed inset-0 bg-triangle-mesh bg-cover bg-center opacity-55" />
 
         <div className="relative z-10">
           <Breadcrumb
@@ -447,7 +447,7 @@ export default function MediaPage() {
                 href="https://www.youtube.com/@GoldenDragons772"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group relative overflow-hidden rounded-[24px] border border-white/10 bg-black/60 p-5 backdrop-blur-xl transition-all duration-300 hover:border-red-500/50 hover:shadow-[0_10px_30px_-10px_rgba(239,68,68,0.4)] flex items-center justify-between gap-4"
+                className="glass-panel group relative overflow-hidden rounded-[24px] p-5 transition-all duration-300 hover:border-red-500/50 hover:shadow-[0_10px_30px_-10px_rgba(239,68,68,0.4)] flex items-center justify-between gap-4"
               >
                 <div className="flex items-center gap-3.5">
                   <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-2xl bg-red-600/20 text-red-500 border border-red-500/30 group-hover:scale-105 transition-transform">
@@ -472,7 +472,7 @@ export default function MediaPage() {
                 href="https://www.instagram.com/gssm.golden.dragons/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group relative overflow-hidden rounded-[24px] border border-white/10 bg-black/60 p-5 backdrop-blur-xl transition-all duration-300 hover:border-pink-500/50 hover:shadow-[0_10px_30px_-10px_rgba(236,72,153,0.4)] flex items-center justify-between gap-4"
+                className="glass-panel group relative overflow-hidden rounded-[24px] p-5 transition-all duration-300 hover:border-pink-500/50 hover:shadow-[0_10px_30px_-10px_rgba(236,72,153,0.4)] flex items-center justify-between gap-4"
               >
                 <div className="flex items-center gap-3.5">
                   <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-2xl bg-pink-600/20 text-pink-400 border border-pink-500/30 group-hover:scale-105 transition-transform">
@@ -529,7 +529,7 @@ export default function MediaPage() {
                 {/* Chronological Sort Toggle Button */}
                 <button
                   onClick={() => setSortOrder(sortOrder === "newest" ? "oldest" : "newest")}
-                  className="flex items-center gap-1.5 rounded-full border border-white/15 bg-black/60 px-3.5 py-2 text-xs font-semibold text-white/80 hover:text-white hover:border-[#FFBA24] backdrop-blur-md transition-all whitespace-nowrap"
+                  className="glass-pill flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold text-white/85 hover:text-white hover:border-[#FFBA24] transition-all whitespace-nowrap"
                   title="Toggle Chronological Direction"
                 >
                   <span className="text-[#FFBA24]">⇅</span>
@@ -571,7 +571,7 @@ export default function MediaPage() {
             </div>
 
             {/* Collage Status Counter & Chronological Indicator */}
-            <div className="mb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1 text-xs text-white/50 border-b border-white/5 pb-3">
+            <div className="glass-panel mb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 rounded-2xl px-5 py-3 text-xs text-white/60">
               <span className="font-medium tracking-wide">
                 Showing <strong className="text-[#FFBA24]">{filteredAndSortedMedia.length}</strong> items in chronological order (
                 <span className="text-[#FFBA24]">
@@ -596,7 +596,7 @@ export default function MediaPage() {
                   return (
                     <div
                       key={item.id}
-                      className="media-collage-card relative overflow-hidden rounded-[26px] border border-white/10 bg-[#0a0a0c]/80 backdrop-blur-xl transition-all duration-300 hover:border-red-500/50 hover:shadow-[0_20px_45px_rgba(239,68,68,0.2)] group"
+                      className="media-collage-card glass-panel relative overflow-hidden rounded-[26px] transition-all duration-300 hover:border-red-500/50 hover:shadow-[0_20px_45px_rgba(239,68,68,0.2)] group"
                     >
                       {/* Video / Player Container */}
                       <div className="relative aspect-video w-full overflow-hidden bg-black">
@@ -716,7 +716,7 @@ export default function MediaPage() {
                 return (
                   <div
                     key={item.id}
-                    className="media-collage-card relative overflow-hidden rounded-[26px] border border-white/10 bg-[#0a0a0c]/80 backdrop-blur-xl transition-all duration-300 hover:border-pink-500/50 hover:shadow-[0_20px_45px_rgba(236,72,153,0.2)] group"
+                    className="media-collage-card glass-panel relative overflow-hidden rounded-[26px] transition-all duration-300 hover:border-pink-500/50 hover:shadow-[0_20px_45px_rgba(236,72,153,0.2)] group"
                   >
                     {/* Clickable Image leading to Instagram */}
                     <a

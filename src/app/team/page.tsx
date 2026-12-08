@@ -11,7 +11,7 @@ const TeamPage = () => {
   return (
     <>
       <div className="relative overflow-hidden bg-transparent">
-        <div className="absolute inset-0 bg-triangle-mesh bg-cover bg-center opacity-40 blur-[2px] scale-[1.02]" />
+        <div className="pointer-events-none fixed inset-0 bg-triangle-mesh bg-cover bg-center opacity-55" />
         <div className="relative z-10">
           <Breadcrumb
             pageName="Meet the Team"

@@ -4,9 +4,9 @@ import Link from "next/link";
 
 const Footer = () => {
   return (
-    <footer className="relative z-10 border-t border-white/5 pt-16 pb-8 md:pt-20 lg:pt-24">
+    <footer className="relative z-10 border-t border-white/15 bg-gradient-to-b from-[#0b0b0d]/95 via-[#080808] to-[#050505] backdrop-blur-xl shadow-[0_-20px_60px_rgba(0,0,0,0.85)] pt-16 pb-8 md:pt-20 lg:pt-24">
       {/* Top gradient line */}
-      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#FFBA24]/20 to-transparent" />
+      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#FFBA24]/45 to-transparent" />
 
       <div className="container">
         <div className="-mx-4 flex flex-wrap">
@@ -17,7 +17,7 @@ const Footer = () => {
                 <Image
                   src="/images/logo/logo.png"
                   alt="Golden Dragons logo"
-                  className="h-20 w-20"
+                  className="h-20 w-auto"
                   width={80}
                   height={80}
                 />
@@ -89,6 +89,7 @@ const Footer = () => {
                   { label: "Robot", href: "/robot/" },
                   { label: "Sponsors", href: "/sponsor/" },
                   { label: "Media", href: "/media/" },
+                  { label: "Contact", href: "/contact/" },
                 ].map((link) => (
                   <li key={link.label}>
                     <Link
@@ -163,8 +164,8 @@ const Footer = () => {
           <p className="text-[10px] uppercase tracking-[0.15em] text-white/30">
             All FIRST® logos are property of FIRST®.
           </p>
-          <p className="text-[10px] uppercase tracking-[0.15em] text-white/20">
-            Built with 🐉 in Hartsville, SC
+          <p className="text-[10px] uppercase tracking-[0.15em] text-white/25">
+            Built with 🐉 &amp; Oro in Hartsville, SC
           </p>
         </div>
       </div>

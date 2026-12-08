@@ -24,10 +24,11 @@ module.exports = {
     },
     extend: {
       fontFamily: {
-        body: ["var(--font-body)", "system-ui", "sans-serif"],
-        display: ["var(--font-display)", "system-ui", "sans-serif"],
-        names: ["var(--font-names)", "system-ui", "sans-serif"],
-        straight: ["var(--font-straight)", "system-ui", "sans-serif"],
+        sans: ['"Montserrat"', "system-ui", "sans-serif"],
+        body: ['"Montserrat"', "system-ui", "sans-serif"],
+        display: ['"Supercharge Expanded"', '"Supercharge Expand"', "system-ui", "sans-serif"],
+        names: ['"Supercharge Straight Expand"', "system-ui", "sans-serif"],
+        straight: ['"Supercharge Straight"', "system-ui", "sans-serif"],
         spicy: ["'Spicy Sale'", "cursive", "sans-serif"],
         kelpt: ["'Kelpt A3'", "sans-serif"],
       },

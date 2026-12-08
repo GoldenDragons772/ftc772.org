@@ -12,6 +12,8 @@ const Header = () => {
   };
 
   const [scrolled, setScrolled] = useState(false);
+  const [logoClicks, setLogoClicks] = useState(0);
+  const [overdriveToast, setOverdriveToast] = useState(false);
   useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 40);
@@ -20,6 +22,18 @@ const Header = () => {
     handleScroll();
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  const handleLogoClick = () => {
+    setNavbarOpen(false);
+    const next = logoClicks + 1;
+    if (next >= 7) {
+      setLogoClicks(0);
+      setOverdriveToast(true);
+      setTimeout(() => setOverdriveToast(false), 3200);
+    } else {
+      setLogoClicks(next);
+    }
+  };
 
   const [openIndex, setOpenIndex] = useState(-1);
   const handleSubmenu = (index: number) => {
@@ -136,8 +150,6 @@ const Header = () => {
     };
   }, [navbarOpen]);
 
-  const isLauncher = pathname?.startsWith("/launcher");
-
   return (
     <>
       {/* Mobile backdrop overlay to prevent accidental taps behind open menu */}
@@ -149,57 +161,38 @@ const Header = () => {
         />
       )}
 
-      <header
-        className={`fixed left-0 top-0 z-[9999] flex w-full items-center transition-all duration-500 border-b backdrop-blur-2xl ${
-          scrolled
-            ? "bg-[#080808]/85 border-white/10 py-2.5 shadow-2xl"
-            : "bg-[#080808]/40 border-white/5 py-4"
-        }`}
-        style={{
-          WebkitBackdropFilter: "blur(24px) saturate(160%)",
-          backdropFilter: "blur(24px) saturate(160%)",
-        }}
-      >
-        <div className="container">
-          <div className="relative -mx-4 flex items-center justify-between">
+      <header className="pointer-events-none fixed left-0 top-0 z-[9999] w-full px-3 sm:px-6 pt-2.5">
+        {overdriveToast && (
+          <div className="pointer-events-auto fixed top-20 left-1/2 -translate-x-1/2 z-[100000] glass-panel-strong rounded-full px-5 py-2 text-xs font-semibold tracking-wider text-[#FFBA24] animate-pop-in">
+            🐉 772 Dragon Overdrive Activated — Built with pride in Hartsville, SC
+          </div>
+        )}
+        <div
+          className={`pointer-events-auto glass-pill mx-auto max-w-[1160px] rounded-full px-3.5 sm:px-5 transition-all duration-500 ${
+            scrolled ? "py-1" : "py-1.5"
+          }`}
+        >
+          <div className="relative flex items-center justify-between gap-2">
             {/* Logo */}
-            <div className="w-auto max-w-full px-4 xl:mr-12">
+            <div className="w-auto flex-shrink-0 pl-1 xl:mr-2">
               <Link
                 href="/"
-                onClick={() => setNavbarOpen(false)}
-                className="flex items-center gap-3 py-2"
+                onClick={handleLogoClick}
+                className="flex items-center gap-2 py-0.5"
                 suppressHydrationWarning
               >
                 <Image
                   src="/images/logo/logo.png"
                   alt="Golden Dragons logo"
-                  height={48}
-                  width={48}
-                  className="block transition-all duration-300"
+                  height={36}
+                  width={36}
+                  className="block h-8 sm:h-9 w-auto transition-all duration-300"
                   suppressHydrationWarning
-                  style={
-                    isLauncher
-                      ? {
-                          filter:
-                            "brightness(0) saturate(100%) invert(83%) sepia(48%) saturate(1215%) hue-rotate(338deg) brightness(101%) contrast(103%)",
-                        }
-                      : {}
-                  }
                 />
-                {isLauncher && (
-                  <span
-                    className="text-xl lowercase tracking-wider mt-1"
-                    style={{ fontFamily: '"Supercharge Expand", sans-serif' }}
-                  >
-                    <span className="text-[#FFBA24]">golden</span>{" "}
-                    <span className="text-white">dragons</span>
-                  </span>
-                )}
               </Link>
             </div>
 
-            {!isLauncher && (
-              <div className="flex w-full items-center justify-between px-4">
+            <div className="flex w-full items-center justify-end lg:justify-between gap-3">
                 <div>
                   {/* Mobile Toggle */}
                   <button
@@ -207,35 +200,31 @@ const Header = () => {
                     id="navbarToggler"
                     aria-label="Toggle navigation menu"
                     aria-expanded={navbarOpen}
-                    className="absolute right-4 top-1/2 block translate-y-[-50%] rounded-xl px-3 py-[6px] lg:hidden z-50 focus:outline-none focus:ring-2 focus:ring-[#FFBA24]"
+                    className="absolute right-2 top-1/2 block translate-y-[-50%] rounded-xl px-3 py-[6px] lg:hidden z-50 focus:outline-none focus:ring-2 focus:ring-[#FFBA24]"
                   >
                     <span
-                      className={`relative my-1.5 block h-0.5 w-[26px] bg-white transition-all duration-300 ${
-                        navbarOpen ? "top-[7px] rotate-45" : ""
-                      }`}
+                      className={`relative my-1.5 block h-0.5 w-[24px] bg-white transition-all duration-300 ${navbarOpen ? "top-[7px] rotate-45" : ""
+                        }`}
                     />
                     <span
-                      className={`relative my-1.5 block h-0.5 w-[26px] bg-white transition-all duration-300 ${
-                        navbarOpen ? "opacity-0" : ""
-                      }`}
+                      className={`relative my-1.5 block h-0.5 w-[24px] bg-white transition-all duration-300 ${navbarOpen ? "opacity-0" : ""
+                        }`}
                     />
                     <span
-                      className={`relative my-1.5 block h-0.5 w-[26px] bg-white transition-all duration-300 ${
-                        navbarOpen ? "top-[-8px] -rotate-45" : ""
-                      }`}
+                      className={`relative my-1.5 block h-0.5 w-[24px] bg-white transition-all duration-300 ${navbarOpen ? "top-[-8px] -rotate-45" : ""
+                        }`}
                     />
                   </button>
 
-                  {/* Navigation */}
+                  {/* Navigation — seamless inside outer pill on desktop, glass drawer on mobile */}
                   <nav
                     id="navbarCollapse"
-                    className={`navbar absolute right-0 z-40 w-[260px] rounded-[24px] glass-panel-strong px-6 py-4 duration-300 lg:visible lg:static lg:w-auto lg:border-none lg:bg-transparent lg:p-0 lg:opacity-100 lg:shadow-none lg:backdrop-filter-none ${
-                      navbarOpen
-                        ? "visibility top-full opacity-100 shadow-2xl"
-                        : "invisible top-[120%] opacity-0"
-                    }`}
+                    className={`navbar mobile-nav-glass absolute right-0 z-40 mt-3 w-[260px] rounded-[24px] px-6 py-4 duration-300 lg:visible lg:static lg:mt-0 lg:w-auto lg:rounded-none lg:border-none lg:bg-transparent lg:p-0 lg:opacity-100 lg:shadow-none ${navbarOpen
+                      ? "visibility top-full opacity-100"
+                      : "invisible top-[120%] opacity-0"
+                      }`}
                   >
-                    <ul className="relative block lg:flex lg:space-x-10 lg:h-[72px] lg:items-center z-10">
+                    <ul className="relative block lg:flex lg:space-x-2 xl:space-x-4 lg:h-[40px] lg:items-center z-10">
                       {/* Active Pill (Desktop) */}
                       <div
                         className="hidden lg:block absolute rounded-full transition-all duration-300 ease-out -z-10"
@@ -266,14 +255,13 @@ const Header = () => {
                               <Link
                                 href={menuItem.path}
                                 onClick={() => setNavbarOpen(false)}
-                                className={`flex items-center justify-center py-2 text-[11px] uppercase tracking-[0.15em] transition-all duration-300 lg:mr-0 lg:inline-flex lg:px-5 lg:py-2.5 rounded-full ${
-                                  active
-                                    ? "text-[#080808] font-bold lg:bg-transparent bg-[#FFBA24] lg:shadow-none shadow-[0_0_20px_rgba(255,186,36,0.4)]"
-                                    : "text-white/80 font-medium hover:text-[#FFBA24]"
-                                }`}
+                                className={`flex items-center justify-center py-1.5 text-[11px] uppercase tracking-[0.14em] whitespace-nowrap transition-all duration-300 lg:mr-0 lg:inline-flex lg:px-3 xl:px-3.5 lg:py-1.5 rounded-full ${active
+                                  ? "text-[#080808] font-bold lg:bg-transparent bg-[#FFBA24] lg:shadow-none shadow-[0_0_20px_rgba(255,186,36,0.4)]"
+                                  : "text-white/85 font-medium hover:text-[#FFBA24]"
+                                  }`}
                               >
                                 {menuItem.title === "Home" ? (
-                                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-label="Home">
+                                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-label="Home">
                                     <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
                                     <polyline points="9 22 9 12 15 12 15 22" />
                                   </svg>
@@ -285,11 +273,10 @@ const Header = () => {
                               <>
                                 <p
                                   onClick={() => handleSubmenu(index)}
-                                  className={`flex cursor-pointer items-center justify-between py-2 text-[11px] uppercase tracking-[0.15em] font-medium transition-all duration-300 group-hover:text-[#FFBA24] lg:mr-0 lg:inline-flex lg:px-5 lg:py-2.5 rounded-full ${
-                                    active
-                                      ? "text-[#080808] font-bold lg:bg-transparent bg-[#FFBA24] lg:shadow-none shadow-[0_0_20px_rgba(255,186,36,0.4)]"
-                                      : "text-white/80"
-                                  }`}
+                                  className={`flex cursor-pointer items-center justify-between py-2 text-[11px] uppercase tracking-[0.14em] font-medium whitespace-nowrap transition-all duration-300 group-hover:text-[#FFBA24] lg:mr-0 lg:inline-flex lg:px-4 xl:px-5 lg:py-2 rounded-full ${active
+                                    ? "text-[#080808] font-bold lg:bg-transparent bg-[#FFBA24] lg:shadow-none shadow-[0_0_20px_rgba(255,186,36,0.4)]"
+                                    : "text-white/85"
+                                    }`}
                                 >
                                   {menuItem.title}
                                   <span className="pl-2">
@@ -304,20 +291,18 @@ const Header = () => {
                                   </span>
                                 </p>
                                 <div
-                                  className={`submenu relative left-0 top-full rounded-[20px] glass-panel-strong transition-[top] duration-300 group-hover:opacity-100 lg:invisible lg:absolute lg:top-[110%] lg:block lg:w-[240px] lg:p-4 lg:opacity-0 lg:group-hover:visible lg:group-hover:top-full ${
-                                    openIndex === index ? "block" : "hidden"
-                                  }`}
+                                  className={`submenu mobile-nav-glass relative left-0 top-full rounded-[20px] transition-[top] duration-300 group-hover:opacity-100 lg:invisible lg:absolute lg:top-[110%] lg:block lg:w-[240px] lg:p-4 lg:opacity-0 lg:group-hover:visible lg:group-hover:top-full ${openIndex === index ? "block" : "hidden"
+                                    }`}
                                 >
                                   {menuItem.submenu!.map((submenuItem, subIndex) => (
                                     <Link
                                       href={submenuItem.path}
                                       key={subIndex}
                                       onClick={() => setNavbarOpen(false)}
-                                      className={`block rounded-xl py-2.5 text-xs uppercase tracking-[0.12em] transition-all duration-300 lg:px-3 ${
-                                        isItemActive(submenuItem.path)
-                                          ? "text-[#080808] font-bold bg-[#FFBA24] shadow-[0_0_15px_rgba(255,186,36,0.3)]"
-                                          : "text-white/60 font-medium hover:text-[#FFBA24] hover:bg-white/5"
-                                      }`}
+                                      className={`block rounded-xl py-2.5 text-xs uppercase tracking-[0.12em] transition-all duration-300 lg:px-3 ${isItemActive(submenuItem.path)
+                                        ? "text-[#080808] font-bold bg-[#FFBA24] shadow-[0_0_15px_rgba(255,186,36,0.3)]"
+                                        : "text-white/60 font-medium hover:text-[#FFBA24] hover:bg-white/5"
+                                        }`}
                                     >
                                       {submenuItem.title}
                                     </Link>
@@ -328,42 +313,32 @@ const Header = () => {
                           </li>
                         );
                       })}
+                      <li className="mt-3 border-t border-white/10 pt-3 lg:hidden">
+                        <Link
+                          href="/contact/"
+                          onClick={() => setNavbarOpen(false)}
+                          className={`flex items-center justify-center py-2 text-[11px] uppercase tracking-[0.14em] rounded-full transition-all duration-300 ${
+                            isItemActive("/contact/")
+                              ? "text-[#080808] font-bold bg-[#FFBA24]"
+                              : "text-[#FFD876] font-semibold hover:bg-white/10"
+                          }`}
+                        >
+                          Contact us
+                        </Link>
+                      </li>
                     </ul>
                   </nav>
                 </div>
-                <div className="flex items-center justify-end pr-16 lg:pr-0 gap-4">
+                <div className="flex items-center justify-end pr-12 lg:pr-0 gap-2.5 flex-shrink-0">
                   <Link
-                    href="/launcher/"
+                    href="/contact/"
                     onClick={() => setNavbarOpen(false)}
-                    aria-label="77Tools Suite"
-                    className="flex h-10 w-10 items-center justify-center rounded-xl glass-panel text-white/70 transition-all duration-300 hover:text-[#FFBA24] hover:border-[#FFBA24]/40"
-                  >
-                    <svg
-                      width="18"
-                      height="18"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <rect x="3" y="3" width="7" height="7" />
-                      <rect x="14" y="3" width="7" height="7" />
-                      <rect x="14" y="14" width="7" height="7" />
-                      <rect x="3" y="14" width="7" height="7" />
-                    </svg>
-                  </Link>
-                  <Link
-                    target="_blank"
-                    href="mailto:contact@ftc772.org"
-                    className="hidden md:block glass-btn-ghost !py-2.5 !px-6 !text-[11px]"
+                    className="hidden md:inline-flex items-center rounded-full border border-[#FFBA24]/40 bg-[#FFBA24]/10 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#FFD876] transition-all duration-300 hover:bg-[#FFBA24] hover:text-[#080808]"
                   >
                     Contact us
                   </Link>
                 </div>
               </div>
-            )}
           </div>
         </div>
       </header>

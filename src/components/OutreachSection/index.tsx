@@ -146,9 +146,9 @@ const OutreachSection = () => {
       <div className="container relative z-10">
         <div className="grid items-center gap-12 lg:grid-cols-[1fr_1fr]">
           {/* Left Content */}
-          <div className="reveal-up">
+          <div className="reveal-up glass-panel rounded-[28px] p-6 sm:p-8">
             <div className="mb-4 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.2em] text-white/50">
-              <span className="text-[#FFBA24]">04</span> Outreach
+              <span className="text-[#FFBA24]">05</span> Outreach
             </div>
             <h2
               className="text-4xl lowercase leading-[0.95] tracking-[0.06em] md:text-5xl lg:text-6xl"

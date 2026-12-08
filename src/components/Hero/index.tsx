@@ -150,56 +150,56 @@ const Hero = () => {
           </h1>
         </div>
 
-        {/* Hero Grid: Copy + Media */}
-        <div className="mt-10 grid items-start gap-10 lg:grid-cols-[5fr_7fr]">
-          {/* Left: Copy */}
-          <div className="reveal-up">
-            <p className="max-w-xl text-lg font-normal leading-relaxed text-white/80">
-              A student-led FIRST Tech Challenge team from the SC Governor&apos;s School for
-              Science &amp; Mathematics. We build competitive robots,{" "}
-              <span className="text-[#FFBA24] font-medium">grow STEM leaders</span>, and
-              design with purpose.
-            </p>
+        {/* Unified Hero Card: Copy + Inline Media */}
+        <div className="reveal-up glass-panel mt-10 rounded-[28px] p-6 sm:p-8">
+          <div className="grid items-stretch gap-8 lg:grid-cols-[5fr_7fr]">
+            {/* Left: Copy */}
+            <div className="flex flex-col justify-between">
+              <div>
+                <p className="max-w-xl text-lg font-normal leading-relaxed text-white/80">
+                  A student-led FIRST Tech Challenge team from the SC Governor&apos;s School for
+                  Science &amp; Mathematics. We build championship robots,{" "}
+                  <span className="text-[#FFBA24] font-medium">share open engineering tools</span>, and
+                  grow STEM leaders across South Carolina.
+                </p>
 
-            <div className="mt-8 flex flex-wrap gap-4">
-              <Link href="/robot/" className="glass-btn-solid">
-                See Our Robots <span className="text-lg">→</span>
-              </Link>
-              <Link href="/sponsor/" className="glass-btn-ghost">
-                Sponsor the Season
-              </Link>
+                <div className="mt-8 flex flex-wrap gap-4">
+                  <Link href="/sponsor/" className="glass-btn-solid">
+                    Support the Team <span className="text-lg">→</span>
+                  </Link>
+                  <Link href="/robot/" className="glass-btn-ghost">
+                    See Our Robots
+                  </Link>
+                </div>
+              </div>
+
+              {/* Honours List */}
+              <ul className="mt-8 border-t border-white/10">
+                {honours.map((h, i) => (
+                  <li
+                    key={i}
+                    className={`flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-4 py-3 text-sm ${
+                      i < honours.length - 1 ? "border-b border-white/10" : ""
+                    }`}
+                  >
+                    <span className="text-white/90 leading-snug">{h.award}</span>
+                    <span className="text-xs font-mono uppercase tracking-[0.08em] text-white/40 text-right sm:text-right flex-shrink-0 sm:ml-auto self-end sm:self-auto whitespace-nowrap">
+                      {h.year}
+                    </span>
+                  </li>
+                ))}
+              </ul>
             </div>
 
-            {/* Honours List */}
-            <ul className="mt-10 border-t border-white/10">
-              {honours.map((h, i) => (
-                <li
-                  key={i}
-                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-4 border-b border-white/10 py-3 text-sm"
-                >
-                  <span className="text-white/90 leading-snug">{h.award}</span>
-                  <span className="text-xs font-mono uppercase tracking-[0.08em] text-white/40 text-right sm:text-right flex-shrink-0 sm:ml-auto self-end sm:self-auto whitespace-nowrap">
-                    {h.year}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Right: Interactive Top Picture Slot (Rotating Team & Competition Photos) */}
-          <div
-            className="reveal-up relative"
-            style={{ animationDelay: "200ms" }}
-            onMouseEnter={() => setIsPaused(true)}
-            onMouseLeave={() => setIsPaused(false)}
-            onTouchStart={handleTouchStart}
-            onTouchEnd={handleTouchEnd}
-          >
-            <div className="glass-panel rounded-[28px] p-3 relative group overflow-hidden">
-              <div
-                className="relative overflow-hidden rounded-[22px] bg-black/50"
-                style={{ aspectRatio: "16/10" }}
-              >
+            {/* Right: Interactive Top Picture Slot (Aligned inline with copy beside it) */}
+            <div
+              className="relative flex flex-col"
+              onMouseEnter={() => setIsPaused(true)}
+              onMouseLeave={() => setIsPaused(false)}
+              onTouchStart={handleTouchStart}
+              onTouchEnd={handleTouchEnd}
+            >
+              <div className="relative group flex-1 overflow-hidden rounded-[22px] border border-white/10 bg-black/50 aspect-[16/10] lg:aspect-auto lg:min-h-[340px] lg:h-full">
                 {/* Image Slide Track */}
                 <div
                   className="flex h-full w-full transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]"
@@ -285,15 +285,15 @@ const Hero = () => {
           </div>
         </div>
 
-        {/* Stats Row */}
-        <div className="reveal-stagger mt-12 md:mt-14 grid grid-cols-2 border-t border-white/10 lg:grid-cols-4">
+        {/* Stats Row (Smoked Liquid Glass Strip) */}
+        <div className="reveal-stagger mt-12 md:mt-14 glass-panel rounded-[26px] px-6 sm:px-8 py-2 grid grid-cols-2 lg:grid-cols-4">
           {stats.map((stat, i) => (
             <div
               key={i}
-              className={`py-6 ${i > 0 ? "border-l border-white/10 pl-6" : ""} ${i === 2 ? "max-lg:border-l-0 max-lg:pl-0" : ""}`}
+              className={`py-5 ${i > 0 ? "lg:border-l lg:border-white/10 lg:pl-6" : ""} ${i % 2 === 1 ? "max-lg:border-l max-lg:border-white/10 max-lg:pl-6" : ""}`}
             >
               <AnimatedStat value={stat.value} className="stat-num text-4xl md:text-5xl lg:text-[3.5rem]" />
-              <span className="mt-2 block text-xs font-medium uppercase tracking-[0.15em] text-white/50">
+              <span className="mt-2 block text-xs font-medium uppercase tracking-[0.15em] text-white/60">
                 {stat.label}
               </span>
             </div>

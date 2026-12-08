@@ -4,19 +4,20 @@
 
 @layer base {
   :root {
-    --font-display: "Supercharge Expand";
-    --font-names: "Supercharge Straight Expand";
-    --font-straight: "Supercharge Straight";
-    --font-body: "Montserrat";
+    --font-display: "Supercharge Expanded", "Supercharge Expand", sans-serif;
+    --font-names: "Supercharge Straight Expand", sans-serif;
+    --font-straight: "Supercharge Straight", sans-serif;
+    --font-body: "Montserrat", system-ui, sans-serif;
     --gold: #FFBA24;
     --gold-light: #FFD876;
     --gold-pale: #FFF0C8;
     --ink: #080808;
     --white: #FFFFFF;
-    --glass-bg: rgba(12, 12, 12, 0.45);
-    --glass-border: rgba(255, 186, 36, 0.12);
-    --glass-highlight: rgba(255, 255, 255, 0.06);
-    --glass-blur: 24px;
+    --glass-bg: linear-gradient(145deg, rgba(20, 20, 20, 0.22) 0%, rgba(8, 8, 8, 0.3) 55%, rgba(12, 12, 12, 0.25) 100%);
+    --glass-bg-strong: linear-gradient(145deg, rgba(18, 18, 18, 0.3) 0%, rgba(8, 8, 8, 0.4) 55%, rgba(12, 12, 12, 0.34) 100%);
+    --glass-border: rgba(255, 255, 255, 0.14);
+    --glass-highlight: rgba(255, 255, 255, 0.32);
+    --glass-blur: 10px;
     --ease: cubic-bezier(0.16, 1, 0.3, 1);
   }
 
@@ -32,7 +33,7 @@
   }
 
   body {
-    font-family: var(--font-body), system-ui, sans-serif;
+    font-family: "Montserrat", system-ui, sans-serif;
     background-color: var(--ink);
     color: var(--white);
   }
@@ -55,6 +56,42 @@
 
 /* ─── CUSTOM FONTS ─── */
 @font-face {
+  font-family: "Montserrat";
+  src: url("/fonts/montserrat-latin-ext.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Montserrat";
+  src: url("/fonts/montserrat-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Montserrat";
+  src: url("/fonts/montserrat-italic-latin-ext.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Montserrat";
+  src: url("/fonts/montserrat-italic-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
   font-family: "Supercharge";
   src:
     url("/fonts/supercharge.otf") format("opentype"),
@@ -66,6 +103,16 @@
 
 @font-face {
   font-family: "Supercharge Expand";
+  src:
+    url("/fonts/superchargeexpand.otf") format("opentype"),
+    url("/fonts/superchargeexpand.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Supercharge Expanded";
   src:
     url("/fonts/superchargeexpand.otf") format("opentype"),
     url("/fonts/superchargeexpand.ttf") format("truetype");
@@ -138,29 +185,98 @@
 
 /* ─── LIQUID GLASS FOUNDATION ─── */
 @layer components {
+  .glass-panel,
+  .glass-panel-strong,
+  .glass-pill {
+    position: relative;
+  }
+
   .glass-panel {
     background: var(--glass-bg);
-    backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
-    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
-    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(var(--glass-blur)) saturate(1.55) brightness(1.04);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.55) brightness(1.04);
+    backdrop-filter: url(#lg-card) blur(1px) saturate(1.65) contrast(1.04) brightness(1.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
     box-shadow:
-      0 8px 32px rgba(0, 0, 0, 0.4),
-      inset 0 1px 0 var(--glass-highlight),
-      inset 0 -1px 0 rgba(0, 0, 0, 0.1);
+      0 18px 48px rgba(0, 0, 0, 0.48),
+      0 2px 12px rgba(0, 0, 0, 0.32),
+      inset 0 1px 0 rgba(255, 255, 255, 0.12),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.04),
+      inset 0 0 24px rgba(255, 255, 255, 0.015);
   }
 
   .glass-panel-strong {
-    background: rgba(12, 12, 12, 0.65);
-    backdrop-filter: blur(40px) saturate(1.6);
-    -webkit-backdrop-filter: blur(40px) saturate(1.6);
-    border: 1px solid rgba(255, 186, 36, 0.18);
+    background: var(--glass-bg-strong);
+    backdrop-filter: blur(18px) saturate(1.6) brightness(1.04);
+    -webkit-backdrop-filter: blur(18px) saturate(1.6) brightness(1.04);
+    backdrop-filter: url(#lg-card) blur(1.2px) saturate(1.7) contrast(1.05) brightness(1.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
     box-shadow:
-      0 20px 60px rgba(0, 0, 0, 0.5),
-      inset 0 1px 0 rgba(255, 255, 255, 0.08),
-      inset 0 -1px 0 rgba(0, 0, 0, 0.15);
+      0 24px 64px rgba(0, 0, 0, 0.56),
+      0 4px 18px rgba(0, 0, 0, 0.35),
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      inset 0 -1px 1px rgba(255, 186, 36, 0.06),
+      inset 0 0 28px rgba(255, 255, 255, 0.02);
+  }
+
+  .glass-pill {
+    background: linear-gradient(155deg, rgba(18, 18, 18, 0.24) 0%, rgba(8, 8, 8, 0.32) 60%, rgba(14, 14, 14, 0.26) 100%);
+    backdrop-filter: blur(10px) saturate(1.55) brightness(1.04);
+    -webkit-backdrop-filter: blur(10px) saturate(1.55) brightness(1.04);
+    backdrop-filter: url(#lg-pill) blur(0.8px) saturate(1.65) brightness(1.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow:
+      0 14px 36px rgba(0, 0, 0, 0.45),
+      inset 0 1px 0 rgba(255, 255, 255, 0.12),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+  }
+
+  /* Mobile-only Liquid Glass drawer so desktop nav stays completely seamless */
+  @media (max-width: 1023px) {
+    .mobile-nav-glass {
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(14px) saturate(1.55) brightness(1.04);
+      -webkit-backdrop-filter: blur(14px) saturate(1.55) brightness(1.04);
+      backdrop-filter: url(#lg-card) blur(1px) saturate(1.65) contrast(1.04) brightness(1.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow:
+        0 24px 64px rgba(0, 0, 0, 0.56),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+  }
+
+  /* Masked Fresnel specular edge contour for curved glass bodies */
+  .glass-panel::before,
+  .glass-panel-strong::before,
+  .glass-pill::before,
+  .glass-btn-ghost::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.22) 0%,
+      rgba(255, 255, 255, 0.07) 30%,
+      rgba(255, 255, 255, 0.02) 55%,
+      rgba(255, 186, 36, 0.1) 82%,
+      rgba(255, 255, 255, 0.14) 100%
+    );
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+    z-index: 2;
   }
 
   .glass-btn-solid {
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
@@ -168,24 +284,27 @@
     padding: 0.875rem 1.75rem;
     font-size: 0.875rem;
     line-height: 1.25rem;
-    font-weight: 600;
+    font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.15em;
+    letter-spacing: 0.14em;
     transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%);
+    background: linear-gradient(145deg, rgba(255, 214, 102, 0.92) 0%, rgba(255, 186, 36, 0.86) 60%, rgba(235, 160, 10, 0.92) 100%);
     color: var(--ink);
+    border: 1px solid rgba(255, 245, 210, 0.3);
     box-shadow:
-      0 8px 24px rgba(255, 186, 36, 0.3),
-      inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      0 10px 28px rgba(255, 186, 36, 0.28),
+      inset 0 1px 0 rgba(255, 255, 255, 0.28),
+      inset 0 -1px 1.5px rgba(180, 110, 0, 0.22);
   }
   .glass-btn-solid:hover {
     transform: translateY(-2px);
     box-shadow:
-      0 16px 40px rgba(255, 186, 36, 0.4),
-      inset 0 1px 0 rgba(255, 255, 255, 0.4);
+      0 16px 40px rgba(255, 186, 36, 0.38),
+      inset 0 1px 1px rgba(255, 255, 255, 0.38);
   }
 
   .glass-btn-ghost {
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
@@ -195,18 +314,26 @@
     line-height: 1.25rem;
     font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.15em;
+    letter-spacing: 0.14em;
     transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-    border: 1px solid rgba(255, 186, 36, 0.4);
-    color: var(--gold);
-    background: rgba(255, 186, 36, 0.05);
-    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--gold-light);
+    background: linear-gradient(150deg, rgba(18, 18, 18, 0.24) 0%, rgba(8, 8, 8, 0.3) 100%);
+    backdrop-filter: blur(10px) saturate(1.5);
+    -webkit-backdrop-filter: blur(10px) saturate(1.5);
+    backdrop-filter: url(#lg-control) blur(0.8px) saturate(1.6) brightness(1.04);
+    box-shadow:
+      0 8px 24px rgba(0, 0, 0, 0.4),
+      inset 0 1px 0 rgba(255, 255, 255, 0.12);
   }
   .glass-btn-ghost:hover {
-    background: rgba(255, 186, 36, 0.12);
-    border-color: rgba(255, 186, 36, 0.6);
+    background: linear-gradient(150deg, rgba(42, 34, 18, 0.38) 0%, rgba(8, 8, 8, 0.42) 100%);
+    border-color: rgba(255, 186, 36, 0.45);
+    color: var(--gold);
     transform: translateY(-2px);
-    box-shadow: 0 12px 32px rgba(255, 186, 36, 0.15);
+    box-shadow:
+      0 14px 32px rgba(255, 186, 36, 0.15),
+      inset 0 1px 0 rgba(255, 255, 255, 0.18);
   }
 
   input[type="checkbox"]:checked ~ label span svg {
@@ -255,6 +382,47 @@
     z-index: -10;
     pointer-events: none;
   }
+
+  /* ─── SUBTLE FLOATING ANIMATION FOR GLASS ELEMENTS ─── */
+  @keyframes glass-float-1 {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    25% { transform: translate(4px, -6px) rotate(0.3deg); }
+    50% { transform: translate(-3px, 4px) rotate(-0.2deg); }
+    75% { transform: translate(2px, -3px) rotate(0.1deg); }
+  }
+  @keyframes glass-float-2 {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    20% { transform: translate(-5px, -4px) rotate(-0.2deg); }
+    40% { transform: translate(3px, 5px) rotate(0.3deg); }
+    60% { transform: translate(-2px, -7px) rotate(-0.1deg); }
+    80% { transform: translate(6px, 2px) rotate(0.2deg); }
+  }
+  @keyframes glass-float-3 {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    30% { transform: translate(3px, 5px) rotate(0.2deg); }
+    60% { transform: translate(-4px, -3px) rotate(-0.3deg); }
+    90% { transform: translate(1px, -5px) rotate(0.1deg); }
+  }
+
+  .glass-float {
+    animation: glass-float-1 20s ease-in-out infinite;
+  }
+  .glass-float-2 {
+    animation: glass-float-2 24s ease-in-out infinite;
+  }
+  .glass-float-3 {
+    animation: glass-float-3 28s ease-in-out infinite;
+  }
+
+  /* Stagger delays for organic feel */
+  .glass-float-delay-1 { animation-delay: 0.5s; }
+  .glass-float-delay-2 { animation-delay: 1.2s; }
+  .glass-float-delay-3 { animation-delay: 2.1s; }
+  .glass-float-delay-4 { animation-delay: 3.3s; }
+  .glass-float-delay-5 { animation-delay: 4.7s; }
+  .glass-float-delay-6 { animation-delay: 5.8s; }
+  .glass-float-delay-7 { animation-delay: 6.4s; }
+  .glass-float-delay-8 { animation-delay: 7.9s; }
 }
 
 @keyframes fluidOrb {

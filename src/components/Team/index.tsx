@@ -104,7 +104,7 @@ function Team() {
         <div className="container relative z-10 py-16 md:py-18 lg:py-24">
 
           <div className="mb-4 flex justify-center">
-            <div className="rounded-md border border-white/10 bg-black px-5 py-2 text-m font-semibold uppercase tracking-[0.5em] text-yellow shadow-[0_0_25px_rgba(0,0,0,0.35)]">
+            <div className="glass-pill rounded-full px-6 py-2 text-m font-semibold uppercase tracking-[0.5em] text-yellow">
               Captains
             </div>
           </div>
@@ -122,7 +122,7 @@ function Team() {
                     setSelectedMember(user);
                   }
                 }}
-                className="team-card captain-card relative w-52 min-h-[220px] flex flex-col py-4 px-4 rounded-[24px] overflow-hidden border border-yellow/60 shadow-[0_15px_30px_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.05)] bg-[#0c0c0c]/80 backdrop-blur-[2px] transition-all duration-300 hover:-translate-y-2 hover:border-yellow hover:shadow-[0_20px_60px_rgba(251,176,64,0.45)] cursor-pointer select-none group focus:outline-none focus-visible:ring-2 focus-visible:ring-yellow"
+                className="team-card captain-card glass-panel relative w-52 min-h-[220px] flex flex-col py-4 px-4 rounded-[24px] overflow-hidden border-yellow/55 transition-all duration-300 hover:-translate-y-2 hover:border-yellow hover:shadow-[0_20px_60px_rgba(251,176,64,0.45)] cursor-pointer select-none group focus:outline-none focus-visible:ring-2 focus-visible:ring-yellow"
               >
                 <div
                   className="absolute top-3 right-3 flex h-6 w-6 items-center justify-center rounded-full bg-black/60 border border-yellow/40 text-yellow opacity-0 group-hover:opacity-100 transition-all duration-200 shadow-sm pointer-events-none"
@@ -158,7 +158,7 @@ function Team() {
           </div>
 
           <div className="mt-16 mb-8 flex items-center gap-6">
-            <h2 className="text-xl md:text-2xl font-semibold uppercase tracking-[0.35em] text-yellow">
+            <h2 className="glass-pill rounded-full px-6 py-2 text-xl md:text-2xl font-semibold uppercase tracking-[0.35em] text-yellow flex-shrink-0">
               Team Members
             </h2>
             <div className="h-[1px] bg-yellow/30 flex-grow rounded-full"></div>
@@ -177,7 +177,7 @@ function Team() {
                     setSelectedMember(user);
                   }
                 }}
-                className="team-card member-card relative flex items-center gap-5 py-4 px-5 rounded-[24px] overflow-hidden backdrop-blur-[2px] transition-all duration-300 hover:-translate-y-1 shadow-[0_15px_30px_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.05)] bg-[#0c0c0c]/80 border border-white/10 hover:border-yellow/70 hover:shadow-[0_20px_50px_rgba(251,176,64,0.25)] cursor-pointer select-none group focus:outline-none focus-visible:ring-2 focus-visible:ring-yellow/50"
+                className="team-card member-card glass-panel relative flex items-center gap-5 py-4 px-5 rounded-[24px] overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:border-yellow/70 hover:shadow-[0_20px_50px_rgba(251,176,64,0.25)] cursor-pointer select-none group focus:outline-none focus-visible:ring-2 focus-visible:ring-yellow/50"
               >
                 <div
                   className="absolute top-3 right-3 flex h-6 w-6 items-center justify-center rounded-full bg-black/60 border border-yellow/40 text-yellow opacity-0 group-hover:opacity-100 transition-all duration-200 shadow-sm pointer-events-none"
@@ -215,7 +215,7 @@ function Team() {
           </div>
 
           <div className="mt-16 mb-8 flex items-center gap-6">
-            <h2 className="text-xl md:text-2xl font-semibold uppercase tracking-[0.35em] text-yellow">
+            <h2 className="glass-pill rounded-full px-6 py-2 text-xl md:text-2xl font-semibold uppercase tracking-[0.35em] text-yellow flex-shrink-0">
               Alumni
             </h2>
             <div className="h-[1px] bg-yellow/30 flex-grow rounded-full"></div>
@@ -236,7 +236,7 @@ function Team() {
                       setSelectedMember(user);
                     }
                   }}
-                  className={`team-card alumni-card relative flex items-center gap-5 py-4 px-5 rounded-[24px] overflow-hidden backdrop-blur-[2px] transition-all duration-300 hover:-translate-y-1 shadow-[0_15px_30px_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.05)] bg-[#0c0c0c]/80 cursor-pointer select-none group focus:outline-none focus-visible:ring-2 focus-visible:ring-yellow/50 ${isCaptain ? 'border border-yellow/60 hover:shadow-[0_20px_60px_rgba(251,176,64,0.35)]' : 'border border-white/10 hover:border-yellow/50 hover:shadow-[0_20px_60px_rgba(0,0,0,0.6)]'}`}
+                  className={`team-card alumni-card glass-panel relative flex items-center gap-5 py-4 px-5 rounded-[24px] overflow-hidden transition-all duration-300 hover:-translate-y-1 cursor-pointer select-none group focus:outline-none focus-visible:ring-2 focus-visible:ring-yellow/50 ${isCaptain ? 'border-yellow/55 hover:shadow-[0_20px_60px_rgba(251,176,64,0.35)]' : 'hover:border-yellow/50 hover:shadow-[0_20px_60px_rgba(0,0,0,0.6)]'}`}
                 >
                   <div
                     className="absolute top-3 right-3 flex h-6 w-6 items-center justify-center rounded-full bg-black/60 border border-yellow/40 text-yellow opacity-0 group-hover:opacity-100 transition-all duration-200 shadow-sm pointer-events-none"
@@ -289,7 +289,7 @@ function Team() {
           onClick={() => setSelectedMember(null)}
         >
           <div
-            className="relative w-full max-w-lg md:max-w-xl overflow-hidden rounded-[32px] border border-yellow/60 bg-gradient-to-b from-[#18181b] via-[#0f0f11] to-[#08080a] p-6 sm:p-8 shadow-[0_25px_70px_rgba(0,0,0,0.9),0_0_60px_rgba(251,176,64,0.3)] animate-pop-in text-white"
+            className="glass-panel-strong relative w-full max-w-lg md:max-w-xl overflow-hidden rounded-[32px] border-yellow/60 p-6 sm:p-8 shadow-[0_25px_70px_rgba(0,0,0,0.9),0_0_60px_rgba(251,176,64,0.3)] animate-pop-in text-white"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Ambient golden top glow */}

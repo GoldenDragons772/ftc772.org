@@ -72,8 +72,8 @@ const repos = [
 const OpenSourcePage = () => {
   return (
     <>
-      <style dangerouslySetInnerHTML={{__html: `
-        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;800&display=swap');
+      <style dangerouslySetInnerHTML={{
+        __html: `
         .font-montserrat {
           font-family: 'Montserrat', sans-serif;
         }
@@ -103,7 +103,7 @@ const OpenSourcePage = () => {
         }
       `}} />
       <div className="relative overflow-hidden bg-transparent pb-24">
-        <div className="absolute inset-0 bg-triangle-mesh bg-cover bg-center opacity-40 blur-[2px] scale-[1.02]" />
+        <div className="pointer-events-none fixed inset-0 bg-triangle-mesh bg-cover bg-center opacity-55" />
         <div className="relative z-10">
           <Breadcrumb
             pageName="Open Source"
@@ -114,14 +114,14 @@ const OpenSourcePage = () => {
           />
 
           <div className="container mx-auto px-4 md:px-8 mt-12 max-w-[1200px]">
-            
+
             {/* GDocs Link Section (Full Width Banner) */}
             <div className="mb-20">
-              <Link 
-                href="https://docs.ftc772.org" 
-                target="_blank" 
+              <Link
+                href="https://docs.ftc772.org"
+                target="_blank"
                 rel="noopener noreferrer"
-                className="group relative block w-full rounded-[2rem] overflow-hidden bg-[#141414] border border-[#141414] hover:border-primary/50 transition-all duration-300 hover:shadow-[0_0_40px_rgba(var(--color-primary),0.15)] hover:-translate-y-1 p-10 md:p-16 flex flex-col items-center justify-center"
+                className="glass-panel-strong group relative block w-full rounded-[2rem] overflow-hidden hover:border-primary/50 transition-all duration-300 hover:-translate-y-1 p-10 md:p-16 flex flex-col items-center justify-center"
               >
                 <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                 <div className="relative z-10 w-full mb-6 transition-transform duration-500 group-hover:scale-105 flex items-center justify-center gap-4 sm:gap-6">
@@ -148,7 +148,7 @@ const OpenSourcePage = () => {
                   <h3 className="text-2xl md:text-3xl font-semibold text-white/90 mb-3 group-hover:text-primary transition-colors">Golden Dragons Documentation Site</h3>
                   <span className="inline-flex items-center text-lg text-white/50 group-hover:text-white transition-colors">
                     Explore our full documentation site at docs.ftc772.org
-                    <svg className="w-5 h-5 ml-2 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    <svg className="w-5 h-5 ml-2 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
                   </span>
                 </div>
               </Link>
@@ -157,19 +157,21 @@ const OpenSourcePage = () => {
             {/* Public Repositories Section */}
             <div className="mb-20">
               <div className="flex items-center gap-6 mb-10">
-                <img src="/images/logo/github.png" alt="GitHub" className="w-10 h-10 object-contain" />
-                <h2 className="text-3xl md:text-4xl font-normal text-white tracking-wider lowercase" style={{ fontFamily: '"Supercharge", sans-serif' }}>GitHub Repositories</h2>
+                <div className="glass-pill flex items-center gap-4 rounded-full px-5 py-2.5 flex-shrink-0">
+                  <img src="/images/logo/github.png" alt="GitHub" className="w-8 h-8 object-contain" />
+                  <h2 className="text-2xl md:text-3xl font-normal text-white tracking-wider lowercase translate-y-0.5" style={{ fontFamily: '"Supercharge", sans-serif' }}>GitHub Repositories</h2>
+                </div>
                 <div className="h-px bg-white/10 flex-grow"></div>
               </div>
-              
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {repos.map((repo, index) => (
-                  <Link 
+                  <Link
                     key={index}
                     href={repo.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group bg-[#0a0a0a] border border-white/10 rounded-2xl p-8 hover:border-primary/50 hover:bg-[#111] transition-all duration-300 flex flex-col"
+                    className="glass-panel group rounded-2xl p-8 hover:border-primary/50 transition-all duration-300 flex flex-col"
                   >
                     <div className="flex items-start justify-between mb-4">
                       <h3 className="text-2xl font-normal text-white tracking-[0.15em] group-hover:text-primary transition-colors" style={{ fontFamily: '"Supercharge Straight Expand", sans-serif' }}>
@@ -185,8 +187,8 @@ const OpenSourcePage = () => {
                 ))}
 
                 {/* Classified / Redacted Special Tile */}
-                <div 
-                  className="group relative bg-[#0a0a0a] border border-white/10 rounded-2xl p-8 hover:border-primary/40 hover:bg-[#111] transition-all duration-500 flex flex-col overflow-hidden [perspective:1000px] min-h-[300px]"
+                <div
+                  className="glass-panel group relative rounded-2xl p-8 hover:border-primary/40 transition-all duration-500 flex flex-col overflow-hidden [perspective:1000px] min-h-[300px]"
                 >
                   <style>{`
                     @keyframes glitchGoldRed {
@@ -290,11 +292,11 @@ const OpenSourcePage = () => {
                   <p className="text-white/50 text-lg font-montserrat flex-grow relative z-10">
                     Our next-generation pathing model.
                   </p>
-                  
+
                   {/* Floating 3D Question Mark */}
                   <div className="absolute inset-0 flex items-center justify-end pr-12 sm:pr-16 pointer-events-none z-0 [perspective:1200px]">
                     <div className="mt-6 [transform-style:preserve-3d] transition-transform duration-700 ease-out [transform:rotateX(12deg)_rotateY(-20deg)_translateZ(10px)] group-hover:[transform:rotateX(20deg)_rotateY(-32deg)_translateZ(40px)_scale(1.1)]">
-                      <span 
+                      <span
                         className="glitch-question-mark block text-[180px] sm:text-[210px] leading-none font-normal text-[#FFBA24]/30 select-none group-hover:text-[#FFBA24]/50 transition-colors duration-500"
                         style={{ fontFamily: '"Supercharge", sans-serif' }}
                         aria-hidden="true"
@@ -310,28 +312,28 @@ const OpenSourcePage = () => {
             {/* Public CADs Section (Raptoria Style Ready-Cards) */}
             <div>
               <div className="flex items-center gap-6 mb-12">
-                <div className="flex items-center gap-3 rounded-xl border border-white/15 bg-white/[0.06] px-4 py-2 backdrop-blur-md shadow-lg flex-shrink-0">
+                <div className="glass-pill flex items-center gap-4 rounded-full px-5 py-2.5 flex-shrink-0">
                   <img src="/images/logo/onshape.png" alt="OnShape" className="h-7 sm:h-8 object-contain brightness-0 invert opacity-90" />
+                  {/* translate-y-1 is added here to visually center the Supercharge font baseline with the logo */}
+                  <h2 className="text-2xl md:text-3xl font-normal text-white tracking-wider lowercase translate-y-1 flex-shrink-0" style={{ fontFamily: '"Supercharge", sans-serif' }}>Public CADs</h2>
                 </div>
-                {/* translate-y-1 is added here to visually center the Supercharge font baseline with the logo */}
-                <h2 className="text-3xl md:text-4xl font-normal text-white tracking-wider lowercase translate-y-1 flex-shrink-0" style={{ fontFamily: '"Supercharge", sans-serif' }}>Public CADs</h2>
                 <div className="h-px bg-white/10 flex-grow"></div>
               </div>
 
               <div className="flex flex-col gap-8">
                 {cads.map((cad, index) => (
-                  <div key={index} className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-start border border-white/10 rounded-[2rem] p-8 lg:p-12 bg-[#0a0a0a]">
-                    
+                  <div key={index} className="glass-panel-strong grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-start rounded-[2rem] p-8 lg:p-12">
+
                     {/* Image / Render Side - Consistent Left Alignment */}
                     <div className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-black/40 border border-white/5 flex items-center justify-center p-6">
                       <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-transparent to-transparent opacity-60 z-10 pointer-events-none" />
                       {/* Grid Background */}
                       <div className="absolute inset-0 z-0 bg-[linear-gradient(rgba(255,255,255,0.06)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.06)_1px,transparent_1px)] bg-[size:44px_44px] [mask-image:radial-gradient(circle_at_center,black_25%,transparent_75%)] pointer-events-none" />
-                      
+
                       <div className="relative w-full h-full z-10 flex items-center justify-center">
-                        <img 
-                          src={cad.image} 
-                          alt={`${cad.name} CAD`} 
+                        <img
+                          src={cad.image}
+                          alt={`${cad.name} CAD`}
                           className="max-w-full max-h-full object-contain hover:scale-105 transition-transform duration-700"
                         />
                       </div>
@@ -339,19 +341,18 @@ const OpenSourcePage = () => {
 
                     {/* Text / Info Side - Top Justified without redundant Public badge */}
                     <div className="flex flex-col pt-1 sm:pt-3">
-                      <h3 className={`text-4xl lg:text-6xl font-normal uppercase leading-none mb-6 tracking-[0.05em] ${
-                        cad.name === 'Botsune Miku II'
-                          ? 'bg-[linear-gradient(110deg,#FFBA24,45%,#FFF0C2,55%,#FFBA24)] bg-[length:200%_auto] bg-clip-text text-transparent animate-gold-shimmer drop-shadow-[0_0_12px_rgba(255,186,36,0.4)]'
-                          : 'text-white'
-                      }`} style={{ fontFamily: '"Supercharge Straight Expand", sans-serif' }}>
+                      <h3 className={`text-4xl lg:text-6xl font-normal uppercase leading-none mb-6 tracking-[0.05em] ${cad.name === 'Botsune Miku II'
+                        ? 'bg-[linear-gradient(110deg,#FFBA24,45%,#FFF0C2,55%,#FFBA24)] bg-[length:200%_auto] bg-clip-text text-transparent animate-gold-shimmer drop-shadow-[0_0_12px_rgba(255,186,36,0.4)]'
+                        : 'text-white'
+                        }`} style={{ fontFamily: '"Supercharge Straight Expand", sans-serif' }}>
                         {cad.name}
                       </h3>
                       <p className="text-white/60 text-lg mb-10 max-w-lg">
                         {cad.desc}
                       </p>
-                      
+
                       <div className="flex flex-wrap gap-4">
-                        <Link 
+                        <Link
                           href={cad.link}
                           target="_blank"
                           rel="noopener noreferrer"

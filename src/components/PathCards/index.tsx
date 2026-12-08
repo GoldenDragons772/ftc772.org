@@ -51,17 +51,19 @@ const PathCards = () => {
   return (
     <section className="relative overflow-hidden py-12 md:py-16">
       <div className="container relative z-10">
-        <div className="mb-4 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.2em] text-white/50">
-          <span className="text-[#FFBA24]">01</span> Start here
+        <div className="glass-panel inline-block rounded-[28px] px-6 py-6 sm:px-8 sm:py-7">
+          <div className="mb-4 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.2em] text-white/50">
+            <span className="text-[#FFBA24]">03</span> Start here
+          </div>
+          <h2
+            className="text-4xl lowercase leading-[0.95] tracking-[0.06em] md:text-5xl lg:text-6xl"
+            style={{ fontFamily: '"Supercharge Expand", sans-serif' }}
+          >
+            <span className="text-white">explore</span>
+            <br />
+            <span className="text-[#FFBA24]">our team.</span>
+          </h2>
         </div>
-        <h2
-          className="text-4xl lowercase leading-[0.95] tracking-[0.06em] md:text-5xl lg:text-6xl"
-          style={{ fontFamily: '"Supercharge Expand", sans-serif' }}
-        >
-          <span className="text-white">explore</span>
-          <br />
-          <span className="text-[#FFBA24]">our team.</span>
-        </h2>
 
         <div className="reveal-stagger mt-12 grid gap-5 md:grid-cols-3">
           {paths.map((path, i) => (

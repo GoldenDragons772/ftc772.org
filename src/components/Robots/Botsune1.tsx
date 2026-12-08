@@ -26,7 +26,6 @@ const Botsune1 = () => {
   ];
 
   const schedule = [
-    { title: "GSSM Scrim. 2", detail: "Tournament Finalist, Inspire 1st" },
     { title: "SC Midlands Qual.", detail: "Tournament Winner, Inspire 1st" },
     { title: "SC State Champ.", detail: "Tournament Winner, Inspire 1st" },
   ];
@@ -43,7 +42,7 @@ const Botsune1 = () => {
         <div className="border-b border-white/10 pb-16 md:pb-20 lg:pb-28">
           <div className="-mx-4 flex flex-wrap-reverse items-center">
             <div className="w-full px-4 lg:w-1/2">
-              <div ref={ref} className="rounded-2xl border border-[#FFBA24]/20 bg-[#0c0c0c]/60 backdrop-blur-[2px] p-6 shadow-[0_15px_30px_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.05)] mb-6">
+              <div ref={ref} className="glass-panel rounded-[28px] p-6 sm:p-8 mb-6">
                 <SectionTitle
                   title="Botsune Miku I"
                   paragraph="Botsune Miku is the first iteration robot for Golden Dragons' 2025-26 season. 
