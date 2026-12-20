@@ -1,79 +1,84 @@
 "use client";
-import Image from "next/image";
 import SectionTitle from "../Common/SectionTitle";
 import RobotInfoBox from "./RobotInfoBox";
+import RobotRenderStage, { type RobotBounds } from "./RobotRenderStage";
 import { useInView } from "@/hooks/useInView";
 import { useMemo } from "react";
 
-const checkIcon = (
-  <svg width="16" height="13" viewBox="0 0 16 13" className="fill-current">
-    <path d="M5.8535 12.6631C5.65824 12.8584 5.34166 12.8584 5.1464 12.6631L0.678505 8.1952C0.483242 7.99994 0.483242 7.68336 0.678505 7.4881L2.32921 5.83739C2.52467 5.64193 2.84166 5.64216 3.03684 5.83791L5.14622 7.95354C5.34147 8.14936 5.65859 8.14952 5.85403 7.95388L13.3797 0.420561C13.575 0.22513 13.8917 0.225051 14.087 0.420383L15.7381 2.07143C15.9333 2.26669 15.9333 2.58327 15.7381 2.77854L5.8535 12.6631Z" />
-  </svg>
-);
+const MIKU2_BOUNDS: RobotBounds = {
+  naturalWidth: 788,
+  naturalHeight: 652,
+  x0: 27,
+  y0: 14,
+  x1: 750,
+  y1: 643,
+  heightScale: 0.97,
+};
 
-const Botsune1 = () => {
-  const observerOptions = useMemo(() => ({
-    threshold: 0.1,
-    rootMargin: "-35% 0px -35% 0px"
-  }), []);
+const Botsune2 = () => {
+  const observerOptions = useMemo(
+    () => ({
+      threshold: 0.1,
+      rootMargin: "-35% 0px -35% 0px",
+    }),
+    []
+  );
   const [ref, isInView] = useInView(observerOptions);
 
   const quickFacts = [
     { label: "Name", value: "Botsune Miku II" },
     { label: "Status", value: "Outreach Mode" },
-    { label: "Season", value: "2025-26" },
+    { label: "Season", value: "2025-26 Decode" },
     { label: "Drive", value: "Custom" },
   ];
 
   const schedule = [
     { title: "Canadian Rockies Premier Event", detail: "Champion and Control Award Winner" },
     { title: "World Champ.", detail: "Goodall Division, 8th Seed 2nd Pick" },
-    { title: "Multinational Tech Invit.", detail: "18th Place (Qualifications)" },
+    // HEAD originally read "Multinational Tech Invit."; matches Maryland Tech Invitational in media/page.tsx (yt-6).
+    { title: "Maryland Tech Invit.", detail: "18th Place (Qualifications)" },
   ];
 
   const abilities = [
-    "Passthrough archetype to promote quick and efficient scoring.",
+    "Passthrough archetype for quick and efficient scoring.",
     "Turreted shooter for flexible autonomous and endgame scoring.",
-    "Efficient Close and Far Zone Scoring"
+    "Efficient close- and far-zone scoring.",
   ];
 
   return (
-    <section id="miku2" className="relative overflow-hidden pt-16 md:pt-20 lg:pt-28">
+    <section id="miku2" className="relative overflow-x-clip pt-12 md:pt-16 lg:pt-20">
       <div className="container relative z-10">
-        <div className="border-b border-white/10 pb-16 md:pb-20 lg:pb-28">
-          <div className="-mx-4 flex flex-wrap-reverse items-center">
-            <div className="w-full px-4 lg:w-1/2">
-              <div ref={ref} className="glass-panel rounded-[28px] p-6 sm:p-8 mb-6">
-                <SectionTitle
-                  title="Botsune Miku II"
-                  paragraph="Botsune Miku II is the second iteration robot for Golden Dragons' 2025-26 season. 
-                              Miku II was Champion and Control Award Winner at the Canadian Rockies Premier Event, and competed at the World Championship where it was the second pick of the 8th seeded alliance in the Goodall Division. This robot is a complete evolution of Miku I featuring
-                              a passthrough archetype to promote quick and efficient scoring."
-                  mb="0"
-                  width="100%"
-                  gradientActive={isInView}
-                />
-                <div className="my-6 border-t border-white/10" />
-                <RobotInfoBox
-                  quickFacts={quickFacts}
-                  schedule={schedule}
-                  abilities={abilities}
-                />
-              </div>
+        <div className="border-b border-white/10 pb-14 md:pb-20 lg:pb-24">
+          <div
+            ref={ref}
+            className="grid gap-6 sm:gap-8 lg:grid-cols-2 lg:items-start lg:gap-x-12 lg:gap-y-6 xl:gap-x-14"
+          >
+            <div className="order-1 min-w-0 lg:col-start-1 lg:row-start-1 [&_p]:max-w-[60ch]">
+              <SectionTitle
+                title="Botsune Miku II"
+                paragraph="Our second iteration robot for the 2025-26 Decode season. Miku II won the Canadian Rockies Premier Event and Control Award, and competed at the World Championship as the second pick of the 8th-seeded alliance in the Goodall Division. It evolved from Miku I with a passthrough archetype for faster scoring."
+                mb="0"
+                width="100%"
+                titleClassName="pb-[0.14em] pr-6 -mb-[0.14em]"
+                gradientActive={isInView}
+              />
             </div>
-            <div className="w-full px-4 lg:w-1/2">
-              <div className="relative mx-auto aspect-[25/24] sm:mb-5 max-w-[500px] lg:mr-0 flex items-center justify-center">
-                <div className="relative w-full h-[380px] sm:h-[450px] md:h-[500px] flex items-center justify-center transition-transform duration-500 hover:scale-105">
-                  <Image
-                    src="/images/robot/render/Miku2_poster.webp"
-                    alt="Botsune Miku II CAD Preview"
-                    fill
-                    priority
-                    className="object-contain drop-shadow-[0_20px_35px_rgba(0,0,0,0.65)]"
-                    sizes="(max-width: 768px) 100vw, 500px"
-                  />
-                </div>
-              </div>
+
+            <div className="order-2 relative z-0 flex items-center justify-center lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:sticky lg:top-28 lg:self-start lg:pt-4">
+              <RobotRenderStage
+                src="/images/robot/render/Miku2_poster.webp"
+                alt="Botsune Miku II CAD render"
+                bounds={MIKU2_BOUNDS}
+                priority
+              />
+            </div>
+
+            <div className="order-3 min-w-0 glass-panel relative z-10 rounded-[28px] p-6 sm:p-8 lg:col-start-1 lg:row-start-2">
+              <RobotInfoBox
+                quickFacts={quickFacts}
+                schedule={schedule}
+                abilities={abilities}
+              />
             </div>
           </div>
         </div>
@@ -82,4 +87,4 @@ const Botsune1 = () => {
   );
 };
 
-export default Botsune1;
+export default Botsune2;

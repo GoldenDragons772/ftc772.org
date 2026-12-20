@@ -97,7 +97,7 @@ const fundingPurposes = [
   {
     amount: "$15,000 USD",
     title: "Mechanical Parts",
-    desc: "Precision vendor hardware from GoBilda, MiSUMI, Rev Robotics, and Amazon.",
+    desc: "Precision vendor hardware from goBILDA, MiSUMI, REV Robotics, and Amazon.",
     iconType: "mechanical",
   },
   {
@@ -203,6 +203,34 @@ const TIER_RGB: [number, number, number][] = [
   [168, 85, 247],  // Mythic #A855F7
 ];
 
+const TIER_BG_VARS: readonly { accent: string; secondary: string; deep: string }[] = [
+  // Silver: cool silver-slate #CBD5E1
+  { accent: "203, 213, 225", secondary: "148, 163, 184", deep: "38, 44, 54" },
+  // Gold: default warm gold #FFBA24
+  { accent: "255, 186, 36", secondary: "255, 186, 36", deep: "58, 40, 10" },
+  // Platinum: electric cyan #00DDFF
+  { accent: "0, 221, 255", secondary: "0, 168, 232", deep: "8, 44, 62" },
+  // Mythic: royal violet #A855F7
+  { accent: "168, 85, 247", secondary: "124, 58, 237", deep: "46, 20, 74" },
+];
+
+function applyGlobalBgVars(tierIndex: number) {
+  if (typeof document === "undefined") return;
+  const preset = TIER_BG_VARS[tierIndex] ?? TIER_BG_VARS[1];
+  const style = document.documentElement.style;
+  style.setProperty("--bg-accent-rgb", preset.accent);
+  style.setProperty("--bg-accent-secondary-rgb", preset.secondary);
+  style.setProperty("--bg-deep-tint-rgb", preset.deep);
+}
+
+function resetGlobalBgVars() {
+  if (typeof document === "undefined") return;
+  const style = document.documentElement.style;
+  style.removeProperty("--bg-accent-rgb");
+  style.removeProperty("--bg-accent-secondary-rgb");
+  style.removeProperty("--bg-deep-tint-rgb");
+}
+
 function lerpVal(a: number, b: number, t: number): number {
   return Math.round(a + (b - a) * t);
 }
@@ -225,333 +253,317 @@ function buildThemeFromRgb(r: number, g: number, b: number) {
   return { hex, r, g, b, rgba, gradient, glow, bgGradient };
 }
 
-/* ─── SLIDER DRAGON SPARKS & TIER FLAMES ─── */
-function SliderDragonEffects({ tierIndex, color }: { tierIndex: number; color: string }) {
-  // Silver: clean minimal, absolutely no effects
-  if (tierIndex === 0) return null;
+/* ─── REALISTIC VOLUMETRIC CANVAS FLAMES (Gold, Platinum, Mythic) ─── */
+interface FlameProfile {
+  height: number;       // Max central tongue height in px
+  halfWidth: number;    // Half-width of flame base hugging the knob
+  speed: number;        // Oscillation / flicker speed multiplier
+  aggression: number;   // Tip whip & side-flare turbulence
+  tongues: number;      // Number of sculpted flame ribbons
+  emberRate: number;    // Probability per tick to emit a rising ember
+  maxEmbers: number;
+  // Color layers: [outer, mid, inner, core]
+  outer: string;
+  mid: string;
+  inner: string;
+  core: string;
+  emberColor: string;
+}
 
-  const isGold = tierIndex === 1;
-  const isPlatinum = tierIndex === 2;
-  const isMythic = tierIndex === 3;
+const FLAME_PROFILES: Record<number, FlameProfile> = {
+  // Silver (0) intentionally omitted — zero flame, zero glow, clean medallion.
+  // Gold (1): calm, clearly visible amber-gold flame licking above the crest
+  1: {
+    height: 60,
+    halfWidth: 21,
+    speed: 3.6,
+    aggression: 0.45,
+    tongues: 3,
+    emberRate: 0.16,
+    maxEmbers: 7,
+    outer: "rgba(217, 94, 8, 0.78)",
+    mid: "rgba(255, 174, 24, 0.92)",
+    inner: "rgba(255, 228, 120, 0.96)",
+    core: "rgba(255, 252, 232, 0.99)",
+    emberColor: "255, 214, 96",
+  },
+  // Platinum (2): sharper, taller, livelier electric cyan plasma flame
+  2: {
+    height: 84,
+    halfWidth: 25,
+    speed: 6.0,
+    aggression: 0.88,
+    tongues: 5,
+    emberRate: 0.36,
+    maxEmbers: 13,
+    outer: "rgba(12, 92, 214, 0.80)",
+    mid: "rgba(0, 198, 255, 0.92)",
+    inner: "rgba(148, 244, 255, 0.96)",
+    core: "rgba(244, 255, 255, 1)",
+    emberColor: "120, 238, 255",
+  },
+  // Mythic (3): big, fierce, roaring royal-violet / magenta dragon blaze
+  3: {
+    height: 114,
+    halfWidth: 32,
+    speed: 9.0,
+    aggression: 1.4,
+    tongues: 7,
+    emberRate: 0.58,
+    maxEmbers: 20,
+    outer: "rgba(104, 26, 204, 0.86)",
+    mid: "rgba(196, 56, 248, 0.94)",
+    inner: "rgba(244, 148, 255, 0.97)",
+    core: "rgba(255, 244, 255, 1)",
+    emberColor: "240, 150, 255",
+  },
+};
+
+function drawFlameTongue(
+  ctx: CanvasRenderingContext2D,
+  baseX: number,
+  baseY: number,
+  width: number,
+  height: number,
+  bend: number,
+  tipWhip: number,
+  fillStyle: CanvasGradient | string
+) {
+  const steps = 14;
+  const leftPts: Array<[number, number]> = [];
+  const rightPts: Array<[number, number]> = [];
+
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps; // 0 = base, 1 = sharp tip
+    // Taper smoothly from rounded base to razor-sharp licking tip
+    const envelope =
+      t < 0.22
+        ? Math.sin((t / 0.22) * (Math.PI / 2))
+        : Math.pow(1 - (t - 0.22) / 0.78, 1.28);
+    const halfW = width * 0.5 * envelope;
+    // Organic S-curve sway intensifying toward the tip
+    const spineX =
+      baseX +
+      bend * Math.pow(t, 1.35) +
+      Math.sin(t * Math.PI * 1.9) * tipWhip * t;
+    const y = baseY - height * t;
+    leftPts.push([spineX - halfW, y]);
+    rightPts.push([spineX + halfW, y]);
+  }
+
+  ctx.beginPath();
+  ctx.moveTo(leftPts[0][0], leftPts[0][1]);
+  for (let i = 1; i < leftPts.length; i++) {
+    const prev = leftPts[i - 1];
+    const curr = leftPts[i];
+    ctx.quadraticCurveTo(prev[0], prev[1], (prev[0] + curr[0]) / 2, (prev[1] + curr[1]) / 2);
+  }
+  const tip = leftPts[leftPts.length - 1];
+  ctx.lineTo(tip[0], tip[1]);
+  for (let i = rightPts.length - 2; i >= 0; i--) {
+    const next = rightPts[i + 1];
+    const curr = rightPts[i];
+    ctx.quadraticCurveTo(next[0], next[1], (next[0] + curr[0]) / 2, (next[1] + curr[1]) / 2);
+  }
+  ctx.closePath();
+  ctx.fillStyle = fillStyle;
+  ctx.fill();
+}
+
+function SliderDragonEffects({ tierIndex }: { tierIndex: number; color: string }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const profile = FLAME_PROFILES[tierIndex];
+
+  useEffect(() => {
+    if (!profile) return;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const W = 160;
+    const H = 160;
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const cx = W / 2;
+    const baseY = H - 34; // Anchors cleanly inside upper arc of the medallion so Gold reads clearly
+
+    type Ember = {
+      x: number;
+      y: number;
+      vx: number;
+      vy: number;
+      age: number;
+      life: number;
+      size: number;
+      phase: number;
+    };
+    const embers: Ember[] = [];
+
+    const spawnEmber = () => {
+      const ox = (Math.random() - 0.5) * profile.halfWidth * 1.45;
+      embers.push({
+        x: cx + ox,
+        y: baseY - profile.height * (0.25 + Math.random() * 0.45),
+        vx: ox * 0.6 + (Math.random() - 0.5) * 32 * profile.aggression,
+        vy: -(55 + Math.random() * 68) * (0.85 + profile.aggression * 0.42),
+        age: 0,
+        life: 0.42 + Math.random() * 0.48,
+        size: 1.2 + Math.random() * (tierIndex === 3 ? 2.1 : 1.4),
+        phase: Math.random() * Math.PI * 2,
+      });
+    };
+
+    // Deterministic tongue descriptors spread evenly across the medallion crest
+    const tongueSeeds = Array.from({ length: profile.tongues }, (_, i) => {
+      const norm = profile.tongues === 1 ? 0 : (i / (profile.tongues - 1)) * 2 - 1; // -1..1
+      const centerWeight = 1 - Math.abs(norm) * 0.48;
+      return {
+        offsetX: norm * profile.halfWidth * 0.72,
+        offsetY: Math.abs(norm) * 9,
+        baseWidth: (tierIndex === 3 ? 25 : tierIndex === 2 ? 20 : 18) * (0.72 + centerWeight * 0.42),
+        baseHeight: profile.height * (0.48 + centerWeight * 0.52),
+        lean: norm * (tierIndex === 3 ? 16 : tierIndex === 2 ? 10 : 5),
+        phase: i * 1.73 + 0.4,
+        freq: 0.85 + (i % 3) * 0.22,
+      };
+    });
+
+    const drawFrame = (t: number, dt: number) => {
+      ctx.clearRect(0, 0, W, H);
+      ctx.globalCompositeOperation = "lighter";
+
+      // Pass 1: Outer sculpted flame tongues
+      for (const s of tongueSeeds) {
+        const w = t * profile.speed * s.freq + s.phase;
+        const hPulse = 1 + Math.sin(w * 1.15) * (0.14 + profile.aggression * 0.08) + Math.sin(w * 2.4) * 0.06;
+        const bend = s.lean + Math.sin(w * 0.92) * (6 + profile.aggression * 8.5);
+        const whip = Math.cos(w * 1.55) * (3.5 + profile.aggression * 5.2);
+        const bx = cx + s.offsetX;
+        const by = baseY + s.offsetY;
+        const h = s.baseHeight * hPulse;
+
+        const outerGrad = ctx.createLinearGradient(bx, by, bx + bend * 0.6, by - h);
+        outerGrad.addColorStop(0, profile.mid);
+        outerGrad.addColorStop(0.42, profile.outer);
+        outerGrad.addColorStop(1, "rgba(0,0,0,0)");
+        drawFlameTongue(ctx, bx, by, s.baseWidth * 1.12, h, bend, whip, outerGrad);
+      }
+
+      // Pass 2: Bright mid-body licking tongues
+      for (const s of tongueSeeds) {
+        const w = t * profile.speed * s.freq * 1.12 + s.phase + 0.9;
+        const hPulse = 1 + Math.sin(w * 1.35) * (0.13 + profile.aggression * 0.07);
+        const bend = s.lean * 0.72 + Math.sin(w * 1.05) * (4.5 + profile.aggression * 6.5);
+        const whip = Math.sin(w * 1.8) * (2.5 + profile.aggression * 4.0);
+        const bx = cx + s.offsetX * 0.82;
+        const by = baseY + s.offsetY * 0.85;
+        const h = s.baseHeight * 0.80 * hPulse;
+
+        const midGrad = ctx.createLinearGradient(bx, by, bx + bend * 0.5, by - h);
+        midGrad.addColorStop(0, profile.inner);
+        midGrad.addColorStop(0.48, profile.mid);
+        midGrad.addColorStop(1, "rgba(0,0,0,0)");
+        drawFlameTongue(ctx, bx, by, s.baseWidth * 0.78, h, bend, whip, midGrad);
+      }
+
+      // Pass 3: Crisp incandescent inner core tongues (anchored tightly to center crest)
+      const coreCount = Math.min(3, tongueSeeds.length);
+      for (let i = 0; i < coreCount; i++) {
+        const norm = coreCount === 1 ? 0 : (i / (coreCount - 1)) * 2 - 1;
+        const w = t * profile.speed * 1.25 + i * 2.1;
+        const h = profile.height * (0.50 + (i === 1 ? 0.14 : 0)) * (1 + Math.sin(w * 1.6) * 0.12);
+        const bx = cx + norm * profile.halfWidth * 0.28;
+        const by = baseY + 2;
+        const bend = Math.sin(w * 1.1) * (3 + profile.aggression * 4.5);
+        const whip = Math.cos(w * 2.0) * (1.5 + profile.aggression * 2.5);
+
+        const coreGrad = ctx.createLinearGradient(bx, by, bx + bend * 0.4, by - h);
+        coreGrad.addColorStop(0, profile.core);
+        coreGrad.addColorStop(0.55, profile.inner);
+        coreGrad.addColorStop(1, "rgba(0,0,0,0)");
+        drawFlameTongue(ctx, bx, by, profile.halfWidth * 0.52, h, bend, whip, coreGrad);
+      }
+
+      // Pass 4: Fast velocity-stretched rising embers/sparks
+      for (let i = embers.length - 1; i >= 0; i--) {
+        const e = embers[i];
+        e.age += dt;
+        const p = e.age / e.life;
+        if (p >= 1) {
+          embers.splice(i, 1);
+          continue;
+        }
+        e.vx += Math.sin(t * 10 + e.phase) * 42 * profile.aggression * dt;
+        e.x += e.vx * dt;
+        e.y += e.vy * dt;
+        const alpha = Math.sin(p * Math.PI) * 0.92;
+        const angle = Math.atan2(e.vy, e.vx) + Math.PI / 2;
+        ctx.fillStyle = `rgba(${profile.emberColor}, ${alpha.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.ellipse(e.x, e.y, e.size * 0.55, e.size * (1.6 + profile.aggression * 0.6), angle, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.globalCompositeOperation = "source-over";
+    };
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reducedMotion) {
+      drawFrame(1.4, 0.016);
+      return;
+    }
+
+    let isVisible = true;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting;
+      },
+      { threshold: 0.05 }
+    );
+    io.observe(canvas);
+
+    let rafId = 0;
+    let lastTick = performance.now();
+    const frameInterval = 1000 / 30;
+
+    const tick = (now: number) => {
+      const elapsed = now - lastTick;
+      if (isVisible && !document.hidden && elapsed >= frameInterval) {
+        const dt = Math.min(0.05, elapsed / 1000);
+        lastTick = now;
+        if (Math.random() < profile.emberRate && embers.length < profile.maxEmbers) {
+          spawnEmber();
+        }
+        drawFrame(now / 1000, dt);
+      }
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(rafId);
+      io.disconnect();
+    };
+  }, [profile, tierIndex]);
+
+  // Silver: strictly NO flame, NO glow, NO canvas
+  if (!profile) return null;
 
   return (
-    <>
-      {/* ─── GOLD: SLIGHT SPARK EFFECT LOOP (Gold matching sparks, no flame) ─── */}
-      {isGold && (
-        <div className="absolute inset-0 pointer-events-none flex items-center justify-center z-20">
-          {/* Subtle micro-sparks crackling around dragon crest */}
-          <div
-            className="absolute w-1.5 h-1.5 rounded-full pointer-events-none"
-            style={{
-              top: "-2px",
-              left: "18%",
-              background: "#FFBA24",
-              boxShadow: "0 0 3px #FFFFFF, 0 0 7px #FFBA24, 0 0 10px rgba(255, 186, 36, 0.7)",
-              animation: "sparkCrackle 1.3s infinite 0.1s",
-            }}
-          />
-          <div
-            className="absolute w-1 h-1 rounded-full pointer-events-none"
-            style={{
-              top: "20%",
-              right: "-3px",
-              background: "#FFE58F",
-              boxShadow: "0 0 3px #FFFFFF, 0 0 6px #FFBA24",
-              animation: "sparkCrackle 1.1s infinite 0.4s",
-            }}
-          />
-          <div
-            className="absolute w-1.5 h-1.5 rounded-full pointer-events-none"
-            style={{
-              bottom: "-2px",
-              right: "22%",
-              background: "#FFD876",
-              boxShadow: "0 0 3px #FFFFFF, 0 0 7px #FFBA24",
-              animation: "sparkCrackle 1.4s infinite 0.7s",
-            }}
-          />
-          <div
-            className="absolute w-1 h-1 rounded-full pointer-events-none"
-            style={{
-              bottom: "24%",
-              left: "-3px",
-              background: "#FFBA24",
-              boxShadow: "0 0 3px #FFFFFF, 0 0 6px #FFBA24",
-              animation: "sparkCrackle 1.2s infinite 0.25s",
-            }}
-          />
-
-          {/* Gentle orbiting spark loop */}
-          <div
-            className="absolute w-1.5 h-1.5 rounded-full pointer-events-none"
-            style={{
-              background: "#FFE58F",
-              boxShadow: "0 0 3px #FFFFFF, 0 0 8px #FFBA24",
-              animation: "goldSparkOrbit 3.5s linear infinite",
-            }}
-          />
-
-          {/* 3 gentle floating gold sparks */}
-          {[
-            { x: "-8px", delay: "0s", size: "1.5px" },
-            { x: "10px", delay: "0.9s", size: "1.8px" },
-            { x: "-4px", delay: "1.8s", size: "1.4px" },
-          ].map((spk, idx) => (
-            <div
-              key={idx}
-              className="absolute rounded-full pointer-events-none"
-              style={{
-                ['--g-x' as any]: spk.x,
-                width: spk.size,
-                height: spk.size,
-                bottom: "28px",
-                left: "50%",
-                background: "#FFE58F",
-                boxShadow: "0 0 2px #FFFFFF, 0 0 6px #FFBA24",
-                animation: `goldSparkFloat 2.4s ease-in infinite ${spk.delay}`,
-              }}
-            />
-          ))}
-        </div>
-      )}
-
-      {/* ─── PLATINUM: SMALL FLAME (Cyan / Electric Ice-Blue) ─── */}
-      {isPlatinum && (
-        <div className="absolute -top-9 sm:-top-11 left-1/2 -translate-x-1/2 w-16 h-20 sm:w-18 sm:h-22 pointer-events-none z-0 flex items-center justify-center">
-          {/* Subtle Cyan Heat Shimmer Aura */}
-          <div
-            className="absolute inset-x-2 top-4 bottom-2 rounded-full opacity-60"
-            style={{
-              background:
-                "radial-gradient(ellipse at 50% 65%, rgba(0, 221, 255, 0.5) 0%, rgba(2, 132, 199, 0.18) 50%, transparent 80%)",
-              animation: "platFireAuraPulse 1.5s ease-in-out infinite",
-            }}
-          />
-
-          {/* Small Cyan Flame Silhouette */}
-          <svg
-            viewBox="0 0 100 120"
-            className="absolute inset-0 w-full h-full overflow-visible"
-            style={{
-              filter: "drop-shadow(0 0 10px rgba(0, 221, 255, 0.85)) drop-shadow(0 0 3px rgba(102, 234, 255, 0.6))",
-            }}
-          >
-            <defs>
-              <linearGradient id="platOuterGrad" x1="0%" y1="100%" x2="0%" y2="0%">
-                <stop offset="0%" stopColor="#0284C7" stopOpacity="0.75" />
-                <stop offset="50%" stopColor="#0099DD" stopOpacity="0.88" />
-                <stop offset="85%" stopColor="#00DDFF" />
-                <stop offset="100%" stopColor="#66EAFF" />
-              </linearGradient>
-              <linearGradient id="platMidGrad" x1="0%" y1="100%" x2="0%" y2="0%">
-                <stop offset="0%" stopColor="#0099DD" stopOpacity="0.85" />
-                <stop offset="45%" stopColor="#00DDFF" />
-                <stop offset="80%" stopColor="#66EAFF" />
-                <stop offset="100%" stopColor="#E0F9FF" />
-              </linearGradient>
-              <linearGradient id="platCoreGrad" x1="0%" y1="100%" x2="0%" y2="0%">
-                <stop offset="0%" stopColor="#66EAFF" />
-                <stop offset="55%" stopColor="#E0F9FF" />
-                <stop offset="100%" stopColor="#FFFFFF" />
-              </linearGradient>
-            </defs>
-
-            {/* Outer Flame Tongue */}
-            <path
-              d="M50 14 C34 38 24 58 26 82 C27 96 36 106 50 106 C64 106 73 96 74 82 C76 58 66 38 50 14 Z"
-              fill="url(#platOuterGrad)"
-              style={{
-                transformOrigin: "50px 106px",
-                animation: "platFlameTongue1 1.4s ease-in-out infinite",
-              }}
-            />
-
-            {/* Left Licking Flame Wing */}
-            <path
-              d="M48 26 C32 44 20 62 22 78 C24 88 30 96 38 98 C33 84 37 72 44 62 C48 54 50 38 48 26 Z"
-              fill="url(#platOuterGrad)"
-              style={{
-                transformOrigin: "35px 98px",
-                animation: "platFlameTongue2 1.2s ease-in-out infinite",
-              }}
-            />
-
-            {/* Right Licking Flame Wing */}
-            <path
-              d="M52 26 C68 44 80 62 78 78 C76 88 70 96 62 98 C67 84 63 72 56 62 C52 54 50 38 52 26 Z"
-              fill="url(#platOuterGrad)"
-              style={{
-                transformOrigin: "65px 98px",
-                animation: "platFlameTongue2 1.3s ease-in-out infinite 0.15s",
-              }}
-            />
-
-            {/* Mid Vibrant Cyan Flame */}
-            <path
-              d="M50 24 C40 44 32 62 34 80 C36 92 42 100 50 100 C58 100 64 92 66 80 C68 62 60 44 50 24 Z"
-              fill="url(#platMidGrad)"
-              style={{
-                transformOrigin: "50px 100px",
-                animation: "platFlameTongue2 1.1s ease-in-out infinite 0.1s",
-              }}
-            />
-
-            {/* White-Hot Core Flame */}
-            <path
-              d="M50 44 C45 58 42 70 43 84 C44 92 47 96 50 96 C53 92 56 92 57 84 C58 70 55 58 50 44 Z"
-              fill="url(#platCoreGrad)"
-              style={{
-                transformOrigin: "50px 96px",
-                animation: "platFlameCore 0.9s ease-in-out infinite",
-              }}
-            />
-          </svg>
-
-          {/* Floating Cyan Sparks */}
-          {[
-            { x: "-8px", delay: "0s", size: "1.5px" },
-            { x: "10px", delay: "0.4s", size: "1.4px" },
-            { x: "-12px", delay: "0.8s", size: "1.8px" },
-            { x: "5px", delay: "1.2s", size: "1.3px" },
-          ].map((emb, eIdx) => (
-            <div
-              key={eIdx}
-              className="absolute rounded-full pointer-events-none"
-              style={{
-                ['--emb-x' as any]: emb.x,
-                width: emb.size,
-                height: emb.size,
-                bottom: "26px",
-                left: "50%",
-                background: "#FFFFFF",
-                boxShadow: "0 0 2px #FFFFFF, 0 0 5px #66EAFF, 0 0 8px rgba(0, 221, 255, 0.85)",
-                animation: `platEmberFloat 1.8s ease-in infinite ${emb.delay}`,
-              }}
-            />
-          ))}
-        </div>
-      )}
-
-      {/* ─── MYTHIC: LARGE FLAME (Deep Violet & Royal Purple) ─── */}
-      {isMythic && (
-        <div className="absolute -top-12 sm:-top-14 left-1/2 -translate-x-1/2 w-24 h-28 sm:w-28 sm:h-32 pointer-events-none z-0 flex items-center justify-center">
-          {/* Subtle Heat Shimmer Aura */}
-          <div
-            className="absolute inset-x-3 top-6 bottom-3 rounded-full opacity-65"
-            style={{
-              background:
-                "radial-gradient(ellipse at 50% 65%, rgba(168, 85, 247, 0.65) 0%, rgba(124, 58, 237, 0.25) 50%, transparent 80%)",
-              animation: "mythicFireAuraPulse 1.8s ease-in-out infinite",
-            }}
-          />
-
-          {/* Large Luminous Organic Flame Silhouette */}
-          <svg
-            viewBox="0 0 100 120"
-            className="absolute inset-0 w-full h-full overflow-visible"
-            style={{
-              filter: "drop-shadow(0 0 14px rgba(168, 85, 247, 0.85)) drop-shadow(0 0 4px rgba(232, 121, 249, 0.5))",
-            }}
-          >
-            <defs>
-              <linearGradient id="mythicOuterGrad" x1="0%" y1="100%" x2="0%" y2="0%">
-                <stop offset="0%" stopColor="#4C1D95" stopOpacity="0.75" />
-                <stop offset="50%" stopColor="#7C3AED" stopOpacity="0.88" />
-                <stop offset="85%" stopColor="#A855F7" />
-                <stop offset="100%" stopColor="#C084FC" />
-              </linearGradient>
-              <linearGradient id="mythicMidGrad" x1="0%" y1="100%" x2="0%" y2="0%">
-                <stop offset="0%" stopColor="#7C3AED" stopOpacity="0.85" />
-                <stop offset="45%" stopColor="#A855F7" />
-                <stop offset="80%" stopColor="#E879F9" />
-                <stop offset="100%" stopColor="#F5D0FE" />
-              </linearGradient>
-              <linearGradient id="mythicCoreGrad" x1="0%" y1="100%" x2="0%" y2="0%">
-                <stop offset="0%" stopColor="#C084FC" />
-                <stop offset="55%" stopColor="#F5D0FE" />
-                <stop offset="100%" stopColor="#FFFFFF" />
-              </linearGradient>
-            </defs>
-
-            {/* Outer Flame Tongue */}
-            <path
-              d="M50 14 C34 38 24 58 26 82 C27 96 36 106 50 106 C64 106 73 96 74 82 C76 58 66 38 50 14 Z"
-              fill="url(#mythicOuterGrad)"
-              style={{
-                transformOrigin: "50px 106px",
-                animation: "mythicFlameTongue1 1.7s ease-in-out infinite",
-              }}
-            />
-
-            {/* Left Licking Flame Wing */}
-            <path
-              d="M48 26 C32 44 20 62 22 78 C24 88 30 96 38 98 C33 84 37 72 44 62 C48 54 50 38 48 26 Z"
-              fill="url(#mythicOuterGrad)"
-              style={{
-                transformOrigin: "35px 98px",
-                animation: "mythicFlameTongue2 1.4s ease-in-out infinite",
-              }}
-            />
-
-            {/* Right Licking Flame Wing */}
-            <path
-              d="M52 26 C68 44 80 62 78 78 C76 88 70 96 62 98 C67 84 63 72 56 62 C52 54 50 38 52 26 Z"
-              fill="url(#mythicOuterGrad)"
-              style={{
-                transformOrigin: "65px 98px",
-                animation: "mythicFlameTongue2 1.5s ease-in-out infinite 0.2s",
-              }}
-            />
-
-            {/* Mid Vibrant Violet Flame */}
-            <path
-              d="M50 24 C40 44 32 62 34 80 C36 92 42 100 50 100 C58 100 64 92 66 80 C68 62 60 44 50 24 Z"
-              fill="url(#mythicMidGrad)"
-              style={{
-                transformOrigin: "50px 100px",
-                animation: "mythicFlameTongue2 1.25s ease-in-out infinite 0.15s",
-              }}
-            />
-
-            {/* White-Hot Core Flame */}
-            <path
-              d="M50 44 C45 58 42 70 43 84 C44 92 47 96 50 96 C53 92 56 92 57 84 C58 70 55 58 50 44 Z"
-              fill="url(#mythicCoreGrad)"
-              style={{
-                transformOrigin: "50px 96px",
-                animation: "mythicFlameCore 1.0s ease-in-out infinite",
-              }}
-            />
-          </svg>
-
-          {/* Floating Purple Embers */}
-          {[
-            { x: "-10px", delay: "0s", size: "2px" },
-            { x: "14px", delay: "0.35s", size: "1.5px" },
-            { x: "-18px", delay: "0.7s", size: "2.2px" },
-            { x: "6px", delay: "1.05s", size: "1.5px" },
-            { x: "-6px", delay: "1.4s", size: "1.8px" },
-            { x: "20px", delay: "1.75s", size: "1.5px" },
-            { x: "-14px", delay: "2.1s", size: "2px" },
-          ].map((emb, eIdx) => (
-            <div
-              key={eIdx}
-              className="absolute rounded-full pointer-events-none"
-              style={{
-                ['--emb-x' as any]: emb.x,
-                width: emb.size,
-                height: emb.size,
-                bottom: "36px",
-                left: "50%",
-                background: "#FFFFFF",
-                boxShadow: "0 0 2px #FFFFFF, 0 0 5px #E879F9, 0 0 10px rgba(168, 85, 247, 0.85)",
-                animation: `mythicEmberFloat 2.0s ease-in infinite ${emb.delay}`,
-              }}
-            />
-          ))}
-        </div>
-      )}
-    </>
+    <div
+      className="pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-0 w-[160px] h-[160px] flex items-end justify-center z-0"
+      aria-hidden="true"
+    >
+      <canvas
+        ref={canvasRef}
+        className="w-[160px] h-[160px] block"
+        style={{ mixBlendMode: "screen" }}
+      />
+    </div>
   );
 }
 
@@ -559,49 +571,24 @@ export default function SponsorPageClient() {
   const [activeTierIndex, setActiveTierIndexState] = useState(1); // Default to Tier 1 (Gold)
   const [currentRgb, setCurrentRgb] = useState<[number, number, number]>(TIER_RGB[1]);
   const [showMatrix, setShowMatrix] = useState(false);
-  const animFrameRef = useRef<number | null>(null);
   const activeIndexRef = useRef(1);
 
-  // Smoothly lerp RGB theme color ONLY when transitioning between tiers
+  // Instant theme switch across Silver, Gold, Platinum, and Mythic (zero lag/lerp delay)
   const setActiveTierIndex = (action: number | ((prev: number) => number)) => {
     const nextIdx = typeof action === "function" ? action(activeIndexRef.current) : action;
     const clampedIdx = Math.max(0, Math.min(tiers.length - 1, nextIdx));
     if (clampedIdx === activeIndexRef.current) return;
 
-    const fromRgb = [...currentRgb] as [number, number, number];
-    const toRgb = TIER_RGB[clampedIdx];
     activeIndexRef.current = clampedIdx;
+    applyGlobalBgVars(clampedIdx);
     setActiveTierIndexState(clampedIdx);
-
-    if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
-
-    const duration = 500; // ms smooth gradient transition
-    const startTime = performance.now();
-
-    const step = (now: number) => {
-      const elapsed = now - startTime;
-      const progress = Math.min(1, elapsed / duration);
-      // Cosine ease in-out
-      const ease = 0.5 - 0.5 * Math.cos(progress * Math.PI);
-      const r = lerpVal(fromRgb[0], toRgb[0], ease);
-      const g = lerpVal(fromRgb[1], toRgb[1], ease);
-      const b = lerpVal(fromRgb[2], toRgb[2], ease);
-      setCurrentRgb([r, g, b]);
-
-      if (progress < 1) {
-        animFrameRef.current = requestAnimationFrame(step);
-      } else {
-        setCurrentRgb(toRgb);
-      }
-    };
-
-    animFrameRef.current = requestAnimationFrame(step);
+    setCurrentRgb(TIER_RGB[clampedIdx]);
   };
 
   const lerpedTheme = buildThemeFromRgb(currentRgb[0], currentRgb[1], currentRgb[2]);
   const currentTier = tiers[activeTierIndex];
 
-  // Dynamically update site header active pill to reflect the currently selected/lerped tier color
+  // Dynamically update site header active pill to reflect the currently selected tier color
   useEffect(() => {
     document.documentElement.style.setProperty("--header-active-bg", lerpedTheme.gradient);
     document.documentElement.style.setProperty(
@@ -609,37 +596,26 @@ export default function SponsorPageClient() {
       `0 4px 25px ${lerpedTheme.rgba(0.5)}`
     );
     document.documentElement.style.setProperty("--header-active-text", "#080808");
+  }, [lerpedTheme]);
+
+  // Sync global background gradient vars on mount & restore defaults strictly on unmount
+  useEffect(() => {
+    applyGlobalBgVars(activeIndexRef.current);
 
     return () => {
+      resetGlobalBgVars();
       document.documentElement.style.removeProperty("--header-active-bg");
       document.documentElement.style.removeProperty("--header-active-shadow");
       document.documentElement.style.removeProperty("--header-active-text");
     };
-  }, [lerpedTheme]);
+  }, []);
 
   return (
-    <div
-      className="relative min-h-screen overflow-hidden transition-all duration-300 ease-out"
-      style={{
-        background: lerpedTheme.bgGradient,
-      }}
-    >
-      {/* Crisp mesh background for Liquid Glass refraction */}
-      <div className="pointer-events-none fixed inset-0 bg-triangle-mesh bg-cover bg-top opacity-55" />
-
-      {/* Dynamic ambient orb matching current lerped tier theme */}
-      <div
-        className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 h-[700px] w-[900px] rounded-full blur-[140px] transition-all duration-300 opacity-60"
-        style={{
-          background: `radial-gradient(circle, ${lerpedTheme.hex} 0%, transparent 70%)`,
-        }}
-      />
-
+    <div className="relative min-h-[100svh] overflow-x-clip bg-transparent">
       <div className="relative z-10">
         <Breadcrumb
           pageName="Our Packages"
-          description="Invest in the next generation of engineers, designers, and STEM pioneers. Explore our tiered sponsorship opportunities below."
-          titleClassName="text-white text-4xl sm:text-5xl md:text-6xl tracking-[0.08em]"
+          description="Sponsorship helps cover hardware, field elements, and student travel. Every tier below is 501(c)(3) tax-deductible through the GSSM Foundation."
           subtitle="Partnership Opportunities"
           subtitleClassName="text-xs tracking-[0.4em] transition-colors duration-300"
           style={{ color: lerpedTheme.hex }}
@@ -650,21 +626,21 @@ export default function SponsorPageClient() {
           <div className="mb-14 flex justify-center">
             <a
               href="#how-to-sponsor"
-              className="glass-pill group flex items-center gap-4 rounded-full px-8 py-3.5 transition-all duration-300 hover:scale-105"
+              className="glass-pill group flex items-center gap-3 rounded-full px-6 sm:px-8 py-3.5 transition-transform duration-300 hover:scale-[1.02]"
               style={{
                 borderColor: `${lerpedTheme.hex}55`,
                 boxShadow: `0 10px 30px -10px ${lerpedTheme.glow}`,
               }}
             >
               <span
-                className="h-2.5 w-2.5 rounded-full"
+                className="h-2.5 w-2.5 flex-shrink-0 rounded-full"
                 style={{ backgroundColor: lerpedTheme.hex }}
               />
-              <span className="text-sm font-semibold tracking-wider uppercase text-white">
-                Become a Sponsor — 501(c)(3) Tax Deductible
+              <span className="text-xs sm:text-sm font-semibold tracking-wider uppercase text-white text-center">
+                Become a Sponsor · <span className="whitespace-nowrap">501(c)(3)</span> Tax Deductible
               </span>
               <span
-                className="text-lg transition-transform group-hover:translate-x-1"
+                className="text-lg flex-shrink-0 transition-transform group-hover:translate-x-1"
                 style={{ color: lerpedTheme.hex }}
               >
                 ↓
@@ -678,7 +654,7 @@ export default function SponsorPageClient() {
           <section className="mb-24">
             <div className="mx-auto max-w-4xl">
               {/* Slider Header */}
-              <div className="glass-panel mx-auto mb-8 max-w-2xl rounded-[28px] px-6 py-5 sm:px-8 sm:py-6 text-center">
+              <div className="mx-auto mb-8 max-w-2xl text-center">
                 <h2
                   className="text-3xl sm:text-4xl md:text-5xl lowercase tracking-wider text-white"
                   style={{ fontFamily: '"Supercharge Straight Expand", sans-serif' }}
@@ -690,52 +666,53 @@ export default function SponsorPageClient() {
                 </p>
               </div>
 
-              {/* Tier Navigation Tabs */}
-              <div className="glass-panel grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-1.5 rounded-2xl mb-6">
+              {/* Tier Navigation Tabs (Supercharge tier names + clean sans-serif dollar ranges) */}
+              <div className="glass-panel glass-banner grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-2 rounded-[32px] mb-6">
                 {tiers.map((tier, idx) => {
                   const isActive = idx === activeTierIndex;
                   return (
                     <button
                       key={tier.id}
+                      type="button"
                       onClick={() => setActiveTierIndex(idx)}
-                      className={`relative flex flex-col items-center justify-center rounded-xl py-3 px-2 text-center transition-all duration-300 ${
+                      className={`relative flex flex-col items-center justify-center rounded-xl py-3 px-2 text-center ${
                         isActive
                           ? "text-black shadow-lg"
-                          : "text-white/60 hover:text-white hover:bg-white/5"
+                          : "text-white/65 hover:text-white hover:bg-white/5"
                       }`}
                       style={{
                         background: isActive ? tier.gradient : "transparent",
                         boxShadow: isActive ? `0 8px 24px -6px ${tier.glowColor}` : "none",
                       }}
                     >
-                      <span className="text-[10px] font-bold uppercase tracking-widest opacity-80">
+                      <span className="subhead-sc text-[10px] font-bold tracking-widest opacity-80">
                         {tier.id === "silver" && "Entry"}
                         {tier.id === "gold" && "Best Value"}
                         {tier.id === "platinum" && "Premier"}
                         {tier.id === "mythic" && "Ultimate"}
                       </span>
                       <span
-                        className="text-base sm:text-lg font-bold lowercase tracking-wider mt-0.5"
-                        style={{ fontFamily: '"Supercharge Straight", sans-serif' }}
+                        className="text-sm sm:text-base lowercase tracking-[0.06em] mt-1 leading-tight whitespace-nowrap"
+                        style={{ fontFamily: '"Supercharge Straight Expand", sans-serif' }}
                       >
                         {tier.name.toLowerCase()}
                       </span>
-                      <span className="text-[11px] font-semibold tracking-tight mt-0.5 opacity-90 lowercase">
-                        {tier.price.replace(/0/g, "o")}
+                      <span className="font-num text-[11px] font-semibold tracking-tight mt-1 opacity-90 whitespace-nowrap">
+                        {tier.price}
                       </span>
                     </button>
                   );
                 })}
               </div>
 
-              {/* Range Slider Track with Golden Dragons Logo Thumb */}
-              <div className="mb-12 px-2 sm:px-4">
+              {/* Range Slider Track with Golden Dragons Logo Thumb — generous headroom for flames */}
+              <div className="mb-12 mt-24 sm:mt-28 px-2 sm:px-4">
                 <div className="relative mx-5 sm:mx-6 pt-5 pb-3">
                   {/* Track Background Bar */}
-                  <div className="relative h-2.5 w-full rounded-full bg-white/10 backdrop-blur-md overflow-hidden border border-white/10">
-                    {/* Glowing Progress Fill interpolated */}
+                  <div className="relative h-2.5 w-full rounded-full bg-white/10 overflow-hidden border border-white/10">
+                    {/* Glowing Progress Fill — color snaps instantly */}
                     <div
-                      className="absolute left-0 top-0 bottom-0 rounded-full transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                      className="absolute left-0 top-0 bottom-0 rounded-full transition-[width] duration-200 ease-out"
                       style={{
                         width: `${(activeTierIndex / (tiers.length - 1)) * 100}%`,
                         background: lerpedTheme.gradient,
@@ -752,7 +729,7 @@ export default function SponsorPageClient() {
                       return (
                         <div
                           key={t.id}
-                          className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 h-2.5 w-2.5 rounded-full transition-all duration-300"
+                          className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 h-2.5 w-2.5 rounded-full"
                           style={{
                             left: `${pct}%`,
                             backgroundColor: isPassed ? lerpedTheme.hex : "rgba(255,255,255,0.25)",
@@ -765,7 +742,7 @@ export default function SponsorPageClient() {
 
                   {/* Golden Dragons Logo Slider Thumb */}
                   <div
-                    className="absolute top-5 pointer-events-none transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] z-20 flex flex-col items-center"
+                    className="absolute top-5 pointer-events-none transition-[left] duration-200 ease-out z-20 flex flex-col items-center"
                     style={{
                       left: `${(activeTierIndex / (tiers.length - 1)) * 100}%`,
                       transform: "translate(-50%, -50%)",
@@ -775,22 +752,20 @@ export default function SponsorPageClient() {
                     <SliderDragonEffects tierIndex={activeTierIndex} color={lerpedTheme.hex} />
 
                     <div
-                      className={`relative flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#0a0a0c]/95 border backdrop-blur-xl transition-all duration-150 hover:scale-110 z-10 ${
-                        activeTierIndex === 3 ? "shadow-[0_0_36px_rgba(168,85,247,0.85)]" : activeTierIndex === 2 ? "shadow-[0_0_24px_rgba(0,221,255,0.7)]" : ""
-                      }`}
+                      className="relative flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#0a0a0c]/95 border transition-transform duration-150 hover:scale-[1.04] z-10"
                       style={{
                         borderColor: `${lerpedTheme.hex}99`,
-                        boxShadow: `0 0 24px -2px ${lerpedTheme.glow}, 0 8px 18px rgba(0,0,0,0.85), inset 0 1px 1px rgba(255,255,255,0.3)`,
+                        boxShadow: `0 0 14px -2px ${lerpedTheme.glow}, 0 8px 18px rgba(0,0,0,0.85), inset 0 1px 1px rgba(255,255,255,0.28)`,
                       }}
                     >
                       {/* Subtle ambient tier glow inside disk */}
                       <div
-                        className="absolute inset-1 rounded-full opacity-25 blur-sm transition-colors duration-150"
+                        className="absolute inset-1 rounded-full opacity-25 blur-sm"
                         style={{ background: lerpedTheme.hex }}
                       />
-                      {/* Golden Dragon Masked Silhouette changing color continuously with lerp */}
+                      {/* Golden Dragon Masked Silhouette changing color instantly */}
                       <div
-                        className="relative w-7 h-7 sm:w-8 sm:h-8 transition-all duration-150"
+                        className="relative w-7 h-7 sm:w-8 sm:h-8"
                         style={{
                           background: lerpedTheme.gradient,
                           WebkitMaskImage: "url('/images/logo/logo.png')",
@@ -829,7 +804,7 @@ export default function SponsorPageClient() {
                           key={tier.id}
                           type="button"
                           onClick={() => setActiveTierIndex(idx)}
-                          className={`absolute top-0 -translate-x-1/2 flex flex-col items-center text-center transition-all duration-300 ${
+                          className={`absolute top-0 -translate-x-1/2 flex flex-col items-center text-center ${
                             isActive
                               ? "font-bold scale-105"
                               : "text-white/40 hover:text-white/80"
@@ -839,17 +814,20 @@ export default function SponsorPageClient() {
                             color: isActive ? tier.primaryColor : undefined,
                           }}
                         >
-                          <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider whitespace-nowrap">
-                            {tier.name}
+                          <span
+                            className="text-[10px] sm:text-[11px] lowercase tracking-[0.06em] whitespace-nowrap leading-tight"
+                            style={{ fontFamily: '"Supercharge Straight Expand", sans-serif' }}
+                          >
+                            {tier.name.toLowerCase()}
                           </span>
-                          <span className="text-[10px] opacity-75 tracking-tight lowercase whitespace-nowrap">
+                          <span className="font-num text-[10px] opacity-85 tracking-tight whitespace-nowrap mt-0.5">
                             {tier.id === "silver"
-                              ? "$1oo+"
+                              ? "$100+"
                               : tier.id === "gold"
-                              ? "$5oo+"
+                              ? "$500+"
                               : tier.id === "platinum"
-                              ? "$1,5oo+"
-                              : "$2,5oo+"}
+                              ? "$1,500+"
+                              : "$2,500+"}
                           </span>
                         </button>
                       );
@@ -858,25 +836,28 @@ export default function SponsorPageClient() {
                 </div>
               </div>
 
-              {/* Active Tier Interactive Card */}
+              {/* Active Tier Interactive Card (Tier 1 blur / Tier 2 Chromium refraction, instant color swap) */}
               <div
-                className="glass-panel-strong relative overflow-hidden rounded-[32px] p-8 md:p-12 transition-all duration-300"
+                className="glass-hero relative overflow-hidden rounded-[32px] p-6 sm:p-8 md:p-12"
                 style={{
                   borderColor: `${lerpedTheme.hex}55`,
                   boxShadow: `0 30px 80px -20px ${lerpedTheme.glow}, inset 0 1px 0 rgba(255, 255, 255, 0.14)`,
                 }}
               >
-                {/* Glowing Corner Ambient */}
+                {/* Eased Corner Ambient Wash (zero circular blur blob) */}
                 <div
-                  className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full blur-3xl opacity-40 transition-all duration-300"
-                  style={{ backgroundColor: lerpedTheme.hex }}
+                  className="pointer-events-none absolute inset-0"
+                  aria-hidden="true"
+                  style={{
+                    background: `radial-gradient(ellipse 68% 58% at 100% 0%, ${lerpedTheme.rgba(0.24)} 0%, ${lerpedTheme.rgba(0.11)} 32%, ${lerpedTheme.rgba(0.03)} 60%, rgba(8, 8, 8, 0) 85%)`,
+                  }}
                 />
 
                 {/* Tier Card Header */}
-                <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-6 pb-8 border-b border-white/10">
+                <div className="relative z-10 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-6 pb-8 border-b border-white/10">
                   <div className="min-w-0 flex-1">
                     <span
-                      className="inline-block rounded-full px-3.5 py-1 text-xs font-black uppercase tracking-widest text-black mb-3 shadow-md transition-all duration-300"
+                      className="subhead-sc inline-block rounded-full px-3.5 py-1 text-xs font-extrabold tracking-widest text-black mb-3 shadow-md"
                       style={{ background: lerpedTheme.gradient }}
                     >
                       {currentTier.badge}
@@ -894,27 +875,28 @@ export default function SponsorPageClient() {
 
                   {/* Compact Right-Aligned Investment Box */}
                   <div className="flex flex-col items-end text-right flex-shrink-0 self-start sm:self-center">
-                    <span className="text-[10px] sm:text-xs font-bold uppercase tracking-[0.24em] text-white/40 mb-1">
+                    <span className="subhead-sc text-[10px] sm:text-xs font-bold tracking-[0.22em] text-white/45 mb-1">
                       Investment
                     </span>
                     <div
-                      className="tier-price-display text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight whitespace-nowrap lowercase"
+                      className="tier-price-display font-num text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight whitespace-nowrap"
                       style={{
-                        ['--tier-gradient' as any]: lerpedTheme.gradient,
-                        ['--tier-color' as any]: lerpedTheme.hex,
+                        ["--tier-gradient" as any]: lerpedTheme.gradient,
+                        ["--tier-color" as any]: lerpedTheme.hex,
+                        fontFamily: '"Montserrat", system-ui, sans-serif',
                       }}
                     >
-                      {activeTierIndex === 0 && "$1oo"}
-                      {activeTierIndex === 1 && "$5oo"}
-                      {activeTierIndex === 2 && "$1,5oo"}
-                      {activeTierIndex === 3 && "$2,5oo+"}
+                      {activeTierIndex === 0 && "$100"}
+                      {activeTierIndex === 1 && "$500"}
+                      {activeTierIndex === 2 && "$1,500"}
+                      {activeTierIndex === 3 && "$2,500+"}
                     </div>
                   </div>
                 </div>
 
                 {/* Benefits List for Current Tier */}
-                <div className="py-8">
-                  <h4 className="text-xs font-semibold uppercase tracking-[0.25em] text-white/50 mb-6">
+                <div className="relative z-10 py-8">
+                  <h4 className="subhead-sc text-xs font-semibold tracking-[0.22em] text-white/55 mb-6">
                     Package Benefits &amp; Deliverables
                   </h4>
                   <div className="grid gap-3.5 sm:grid-cols-1 md:grid-cols-2">
@@ -923,14 +905,14 @@ export default function SponsorPageClient() {
                       return (
                         <div
                           key={bIdx}
-                          className={`flex items-start gap-4 rounded-2xl p-4 transition-all duration-300 ${
+                          className={`flex items-start gap-4 rounded-2xl p-4 ${
                             isIncluded
                               ? "bg-white/[0.04] border border-white/10"
                               : "bg-white/[0.01] border border-white/5 opacity-35"
                           }`}
                         >
                           <div
-                            className={`flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-xs font-black transition-all duration-300 ${
+                            className={`flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-xs font-black ${
                               isIncluded
                                 ? "text-black shadow-md"
                                 : "border border-white/20 text-white/30"
@@ -956,27 +938,27 @@ export default function SponsorPageClient() {
                 </div>
 
                 {/* Card Action Footer */}
-                <div className="pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div className="relative z-10 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => setActiveTierIndex((prev) => Math.max(0, prev - 1))}
                       disabled={activeTierIndex === 0}
-                      className="rounded-full border border-white/15 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white/70 hover:text-white hover:border-white/40 disabled:opacity-30 disabled:pointer-events-none transition-all"
+                      className="rounded-full border border-white/15 px-3.5 sm:px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white/70 hover:text-white hover:border-white/40 disabled:opacity-30 disabled:pointer-events-none transition-all whitespace-nowrap"
                     >
-                      ← Previous Tier
+                      ← Prev
                     </button>
                     <button
                       onClick={() => setActiveTierIndex((prev) => Math.min(tiers.length - 1, prev + 1))}
                       disabled={activeTierIndex === tiers.length - 1}
-                      className="rounded-full border border-white/15 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white/70 hover:text-white hover:border-white/40 disabled:opacity-30 disabled:pointer-events-none transition-all"
+                      className="rounded-full border border-white/15 px-3.5 sm:px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white/70 hover:text-white hover:border-white/40 disabled:opacity-30 disabled:pointer-events-none transition-all whitespace-nowrap"
                     >
-                      Next Tier →
+                      Next →
                     </button>
                   </div>
 
                   <a
                     href="#how-to-sponsor"
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full px-8 py-3.5 text-xs font-black uppercase tracking-[0.15em] text-black transition-all duration-300 hover:scale-105 shadow-lg"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full px-6 sm:px-8 py-3.5 text-xs font-black uppercase tracking-[0.15em] text-black transition-transform duration-150 hover:scale-[1.02] shadow-lg whitespace-nowrap"
                     style={{
                       background: lerpedTheme.gradient,
                       boxShadow: `0 10px 25px -5px ${lerpedTheme.glow}`,
@@ -990,64 +972,94 @@ export default function SponsorPageClient() {
               {/* Full Comparison Matrix Toggle */}
               <div className="mt-8 text-center">
                 <button
+                  type="button"
                   onClick={() => setShowMatrix(!showMatrix)}
-                  className="glass-pill inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.2em] text-white/75 hover:text-white transition-colors"
+                  aria-expanded={showMatrix}
+                  aria-controls="sponsor-matrix-shelf"
+                  className="glass-pill inline-flex items-center gap-2.5 rounded-full px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-white/75 hover:text-white transition-colors whitespace-nowrap"
                 >
-                  <span>{showMatrix ? "Hide" : "View"} Full Side-by-Side Comparison Table</span>
-                  <span className="text-base">{showMatrix ? "▲" : "▼"}</span>
+                  <span>{showMatrix ? "Hide" : "Compare"} All Tiers</span>
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                    className={`transition-transform duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      showMatrix ? "rotate-180" : "rotate-0"
+                    }`}
+                  >
+                    <polyline points="6 9 12 15 18 9" />
+                  </svg>
                 </button>
               </div>
 
-              {/* Full Comparison Matrix (Side-by-Side Table) */}
-              {showMatrix && (
-                <div className="mt-6 overflow-x-auto rounded-[24px] border border-white/10 bg-black/80 backdrop-blur-xl p-4 sm:p-6 shadow-2xl">
-                  <table className="w-full text-left border-collapse">
-                    <thead>
-                      <tr className="border-b border-white/15">
-                        <th className="py-4 px-4 text-xs font-bold uppercase tracking-wider text-white/50 w-2/5">
-                          BENEFIT
-                        </th>
-                        {tiers.map((t) => (
-                          <th
-                            key={t.id}
-                            className="py-4 px-3 text-center text-xs font-bold uppercase tracking-wider"
-                            style={{ color: t.primaryColor }}
-                          >
-                            <div>{t.name}</div>
-                            <div className="text-[10px] font-normal opacity-70 lowercase">{t.price}</div>
+              {/* Full Comparison Matrix (Side-by-Side Table — Shelf Opening Animation) */}
+              <div
+                id="sponsor-matrix-shelf"
+                data-open={showMatrix ? "true" : "false"}
+                aria-hidden={!showMatrix}
+                className={`shelf-collapse ${showMatrix ? "" : "pointer-events-none"}`}
+              >
+                <div className="shelf-collapse-inner">
+                  <div className="shelf-collapse-content mt-6 overflow-x-auto rounded-[28px] border border-white/10 bg-[#0B0A08]/95 p-4 sm:p-6 shadow-2xl">
+                    <table className="w-full text-left border-collapse">
+                      <thead>
+                        <tr className="border-b border-white/15">
+                          <th className="py-4 px-4 text-xs font-bold uppercase tracking-wider text-white/50 w-2/5">
+                            BENEFIT
                           </th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {benefitsList.map((benefit, bIdx) => (
-                        <tr
-                          key={bIdx}
-                          className="border-b border-white/5 hover:bg-white/[0.02] transition-colors"
-                        >
-                          <td className="py-3.5 px-4 text-xs text-white/80 uppercase tracking-wide">
-                            {benefit}
-                          </td>
                           {tiers.map((t) => (
-                            <td key={t.id} className="py-3.5 px-3 text-center">
-                              {t.benefits[bIdx] ? (
-                                <span
-                                  className="inline-flex h-6 w-6 items-center justify-center rounded-full text-xs font-black text-black shadow-sm"
-                                  style={{ background: t.gradient }}
-                                >
-                                  ✓
-                                </span>
-                              ) : (
-                                <span className="inline-block h-1 w-3 rounded-full bg-white/20" />
-                              )}
-                            </td>
+                            <th
+                              key={t.id}
+                              className="py-4 px-3 text-center"
+                              style={{ color: t.primaryColor }}
+                            >
+                              <div
+                                className="text-[11px] sm:text-xs lowercase tracking-[0.06em] whitespace-nowrap"
+                                style={{ fontFamily: '"Supercharge Straight Expand", sans-serif' }}
+                              >
+                                {t.name.toLowerCase()}
+                              </div>
+                              <div className="font-num text-[10px] font-medium opacity-75 whitespace-nowrap mt-0.5">{t.price}</div>
+                            </th>
                           ))}
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody>
+                        {benefitsList.map((benefit, bIdx) => (
+                          <tr
+                            key={bIdx}
+                            className="border-b border-white/5 hover:bg-white/[0.02] transition-colors"
+                          >
+                            <td className="py-3.5 px-4 text-xs text-white/80 uppercase tracking-wide">
+                              {benefit}
+                            </td>
+                            {tiers.map((t) => (
+                              <td key={t.id} className="py-3.5 px-3 text-center">
+                                {t.benefits[bIdx] ? (
+                                  <span
+                                    className="inline-flex h-6 w-6 items-center justify-center rounded-full text-xs font-black text-black shadow-sm"
+                                    style={{ background: t.gradient }}
+                                  >
+                                    ✓
+                                  </span>
+                                ) : (
+                                  <span className="inline-block h-1 w-3 rounded-full bg-white/20" />
+                                )}
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
-              )}
+              </div>
             </div>
           </section>
 
@@ -1055,9 +1067,9 @@ export default function SponsorPageClient() {
           {/* FUNDING PURPOSES / WHERE YOUR DONATION GOES          */}
           {/* ═══════════════════════════════════════════════════════ */}
           <section className="mb-24">
-            <div className="glass-panel mx-auto mb-10 max-w-2xl rounded-[28px] px-6 py-5 sm:px-8 sm:py-6 text-center">
+            <div className="mx-auto mb-10 max-w-2xl text-center">
               <span
-                className="text-xs font-semibold uppercase tracking-[0.3em] transition-colors duration-300"
+                className="subhead-sc text-xs font-semibold tracking-[0.24em]"
                 style={{ color: lerpedTheme.hex }}
               >
                 ● Team Budget &amp; Resource Allocation
@@ -1069,8 +1081,7 @@ export default function SponsorPageClient() {
                 where your funds go
               </h2>
               <p className="mt-3 mx-auto max-w-2xl text-sm sm:text-base text-white/70">
-                Our team needs a variety of funds that serve a lot of different purposes to sustain a
-                world-class competitive FTC robotics program.
+                Typical annual budget categories that keep our bots on the field and our workshops free for students.
               </p>
             </div>
 
@@ -1094,13 +1105,13 @@ export default function SponsorPageClient() {
                 >
                   <div className="flex items-center justify-between mb-4">
                     <div
-                      className="flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-2xl bg-white/[0.05] border border-white/10 transition-colors duration-300"
+                      className="flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-2xl bg-white/[0.05] border border-white/10"
                       style={{ color: lerpedTheme.hex }}
                     >
                       {renderPurposeIcon(item.iconType)}
                     </div>
                     <span
-                      className="text-lg sm:text-xl font-bold tracking-tight transition-colors duration-300"
+                      className="font-num text-lg sm:text-xl font-bold tracking-tight"
                       style={{ color: lerpedTheme.hex }}
                     >
                       {item.amount}
@@ -1117,9 +1128,9 @@ export default function SponsorPageClient() {
           {/* CURRENT SPONSORS / PARTNERS WALL                     */}
           {/* ═══════════════════════════════════════════════════════ */}
           <section className="mb-24">
-            <div className="glass-panel mx-auto mb-10 max-w-2xl rounded-[28px] px-6 py-5 sm:px-8 sm:py-6 text-center">
+            <div className="mx-auto mb-10 max-w-2xl text-center">
               <span
-                className="text-xs font-semibold uppercase tracking-[0.3em] transition-colors duration-300"
+                className="subhead-sc text-xs font-semibold tracking-[0.24em]"
                 style={{ color: lerpedTheme.hex }}
               >
                 ● Our Generous Partners
@@ -1131,8 +1142,7 @@ export default function SponsorPageClient() {
                 current sponsors
               </h2>
               <p className="mt-3 mx-auto max-w-xl text-sm text-white/70">
-                We are immensely grateful to the organizations whose ongoing support powers our robot designs,
-                machining, and outreach initiatives.
+                Thank you to the sponsors whose support powers our robots, hardware, and outreach initiatives.
               </p>
             </div>
 
@@ -1155,7 +1165,7 @@ export default function SponsorPageClient() {
 
                       {/* Featured badge */}
                       <span
-                        className="absolute top-3 left-4 rounded-full border px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-widest transition-colors duration-300"
+                        className="subhead-sc absolute top-3 left-4 rounded-full border px-2.5 py-0.5 text-[10px] font-bold tracking-widest whitespace-nowrap"
                         style={{
                           backgroundColor: `${lerpedTheme.hex}22`,
                           borderColor: `${lerpedTheme.hex}44`,
@@ -1173,7 +1183,7 @@ export default function SponsorPageClient() {
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label="Visit GSSM website"
-                            className="relative flex-1 h-full max-h-[72px] sm:max-h-[84px] transition-transform duration-200 hover:scale-105"
+                            className="relative flex-1 h-full max-h-[72px] sm:max-h-[84px] transition-transform duration-200 hover:scale-[1.02]"
                           >
                             <Image
                               src={s.src}
@@ -1189,7 +1199,7 @@ export default function SponsorPageClient() {
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label="Visit GSSM Foundation website"
-                            className="relative flex-1 h-full max-h-[72px] sm:max-h-[84px] transition-transform duration-200 hover:scale-105"
+                            className="relative flex-1 h-full max-h-[72px] sm:max-h-[84px] transition-transform duration-200 hover:scale-[1.02]"
                           >
                             <Image
                               src={(s as any).foundationSrc}
@@ -1250,10 +1260,10 @@ export default function SponsorPageClient() {
                       <div className="relative w-full h-full">
                         <Image
                           src={s.src}
-                          alt={s.name}
+                          alt=""
                           fill
                           sizes="(max-width: 640px) 140px, 200px"
-                          className={`object-contain object-center brightness-0 invert opacity-80 transition-all duration-300 group-hover:opacity-100 ${s.padding}`}
+                          className={`object-contain object-center brightness-0 invert opacity-80 transition-opacity duration-300 group-hover:opacity-100 ${s.padding}`}
                         />
                       </div>
                     </div>
@@ -1272,10 +1282,10 @@ export default function SponsorPageClient() {
           {/* HOW TO SPONSOR / 6-STEP DONATION GUIDE               */}
           {/* ═══════════════════════════════════════════════════════ */}
           <section id="how-to-sponsor" className="scroll-mt-32">
-            <div className="mx-auto max-w-3xl glass-panel-strong relative overflow-hidden rounded-[32px] p-8 md:p-14">
+            <div className="mx-auto max-w-3xl glass-panel-strong relative overflow-hidden rounded-[32px] p-5 sm:p-8 md:p-14">
               <div className="mb-8 text-center">
                 <span
-                  className="text-xs font-semibold uppercase tracking-[0.3em] transition-colors duration-300"
+                  className="subhead-sc text-xs font-semibold tracking-[0.24em]"
                   style={{ color: lerpedTheme.hex }}
                 >
                   ● Step-by-Step Instructions
@@ -1293,7 +1303,7 @@ export default function SponsorPageClient() {
               </div>
 
               <ol
-                className="relative border-l space-y-8 ml-3 md:ml-6 mb-10 transition-colors duration-300"
+                className="relative border-l space-y-8 ml-3 md:ml-6 mb-10"
                 style={{ borderColor: `${lerpedTheme.hex}44` }}
               >
                 {[
@@ -1317,14 +1327,14 @@ export default function SponsorPageClient() {
                   <span key="4">Select whether you are donating on behalf of an organization or prefer to remain anonymous.</span>,
                   <span key="5">
                     In the &quot;Comment&quot; field, specify{" "}
-                    <span className="font-bold transition-colors duration-300" style={{ color: lerpedTheme.hex }}>&quot;Team #772 Golden Dragons&quot;</span> as the designated
+                    <span className="font-bold" style={{ color: lerpedTheme.hex }}>&quot;Team #772 Golden Dragons&quot;</span> as the designated
                     recipient of your contribution.
                   </span>,
                   <span key="6">Enter your contact and billing information to complete your payment!</span>,
                 ].map((step, idx) => (
                   <li key={idx} className="pl-8 relative">
                     <span
-                      className="absolute -left-[18px] top-0 flex h-9 w-9 items-center justify-center rounded-full bg-black border text-sm font-bold font-sans tabular-nums leading-none select-none text-center transition-all duration-300"
+                      className="absolute -left-[18px] top-0 flex h-9 w-9 items-center justify-center rounded-full bg-black border text-sm font-bold font-sans tabular-nums leading-none select-none text-center"
                       style={{
                         borderColor: lerpedTheme.hex,
                         color: lerpedTheme.hex,
@@ -1346,7 +1356,7 @@ export default function SponsorPageClient() {
                   href="https://scgssm.org/donate/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full px-8 py-3.5 text-xs font-black uppercase tracking-[0.15em] text-black transition-all duration-300 hover:scale-105 shadow-lg"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full px-6 sm:px-8 py-3.5 text-xs font-black uppercase tracking-[0.15em] text-black transition-transform duration-150 hover:scale-[1.02] shadow-lg whitespace-nowrap"
                   style={{
                     background: lerpedTheme.gradient,
                     boxShadow: `0 8px 25px -4px ${lerpedTheme.glow}`,
@@ -1358,10 +1368,11 @@ export default function SponsorPageClient() {
                   href="/docs/sponsorship-packet.pdf"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full sm:w-auto glass-btn-ghost justify-center inline-flex items-center gap-2"
+                  aria-label="Open Sponsorship Packet (PDF)"
+                  className="w-full sm:w-auto glass-btn-ghost !px-5 sm:!px-7 !text-xs sm:!text-sm justify-center inline-flex items-center gap-2 whitespace-nowrap"
                 >
                   <svg
-                    className="w-4 h-4 transition-colors duration-300"
+                    className="w-4 h-4 flex-shrink-0"
                     style={{ color: lerpedTheme.hex }}
                     fill="none"
                     viewBox="0 0 24 24"
@@ -1369,7 +1380,7 @@ export default function SponsorPageClient() {
                   >
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                   </svg>
-                  <span>Open Sponsorship Packet (PDF)</span>
+                  <span>Sponsorship Packet</span>
                   <span className="text-sm">↗</span>
                 </a>
               </div>

@@ -38,11 +38,16 @@ export default function OutreachSignupModals({
 
   useEffect(() => {
     if (!activeModal) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", handleKey);
-    return () => window.removeEventListener("keydown", handleKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", handleKey);
+    };
   }, [activeModal, onClose]);
 
   if (!activeModal) return null;
@@ -107,34 +112,44 @@ export default function OutreachSignupModals({
     }
   };
 
+  const inputClass =
+    "w-full rounded-xl border border-white/15 bg-black/55 px-3.5 py-2.5 font-sans text-sm text-white placeholder:text-white/40 transition-colors focus:border-[#FFBA24] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFBA24]";
+  const selectClass =
+    "w-full rounded-xl border border-white/15 bg-[#111111] px-3.5 py-2.5 font-sans text-sm text-white transition-colors focus:border-[#FFBA24] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFBA24]";
+  const labelClass =
+    "mb-1.5 block font-sans text-[11px] font-semibold [font-variant-caps:all-small-caps] tracking-[0.12em] text-white/75";
+
   return (
     <div
-      className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/75 p-4 backdrop-blur-md"
+      className="fixed inset-0 z-[10050] flex items-start sm:items-center justify-center overflow-y-auto bg-black/80 px-3 py-6 sm:p-6"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-labelledby="outreach-modal-title"
     >
       <div
-        className="glass-panel-strong relative w-full max-w-lg rounded-[30px] p-6 sm:p-8 text-left text-white shadow-2xl"
+        className="glass-panel-strong relative my-auto w-full max-w-lg max-h-[calc(100svh-3rem)] overflow-y-auto rounded-[30px] p-5 sm:p-8 text-left text-white shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           type="button"
           onClick={onClose}
           aria-label="Close modal"
-          className="glass-pill absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold text-white/75 hover:text-white transition-colors"
+          className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/5 text-sm font-bold text-white/80 hover:border-[#FFBA24]/50 hover:bg-white/10 hover:text-white transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFBA24]"
         >
           ✕
         </button>
 
-        <div className="mb-2 text-[11px] font-bold uppercase tracking-[0.25em] text-[#FFBA24]">
+        <div className="mb-2 pr-10 font-sans text-[11px] font-semibold [font-variant-caps:all-small-caps] tracking-[0.2em] text-[#FFBA24]">
           {isBooks ? "Original Children's Book" : "Local Schools · South Carolina"}
         </div>
-        <h3 id="outreach-modal-title" className="text-2xl sm:text-3xl font-bold text-white">
+        <h3
+          id="outreach-modal-title"
+          className="pr-10 font-display lowercase text-xl sm:text-3xl tracking-[0.04em] leading-[1.15] text-white"
+        >
           {isBooks ? "Join the Book Mailing List" : "Sign Up for a Robot Showcase"}
         </h3>
-        <p className="mt-2 text-sm text-white/70">
+        <p className="mt-2.5 font-sans text-sm text-white/75 leading-relaxed">
           {isBooks
             ? 'Get notified about new prints, translations, and free STEM classroom bundles of "How to Build a Car!" and "Wie man ein Auto baut!".'
             : "Invite FTC 772 Golden Dragons to demonstrate our competition robot at your school or schedule a visit to our GSSM robotics lab."}
@@ -146,53 +161,57 @@ export default function OutreachSignupModals({
               <>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-white/70">
+                    <label htmlFor="book-name" className={labelClass}>
                       Name *
                     </label>
                     <input
+                      id="book-name"
                       type="text"
                       required
                       value={bookName}
                       onChange={(e) => setBookName(e.target.value)}
                       placeholder="Your name"
-                      className="w-full rounded-xl border border-white/15 bg-black/50 px-3.5 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#FFBA24] focus:outline-none"
+                      className={inputClass}
                     />
                   </div>
                   <div>
-                    <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-white/70">
+                    <label htmlFor="book-email" className={labelClass}>
                       Email *
                     </label>
                     <input
+                      id="book-email"
                       type="email"
                       required
                       value={bookEmail}
                       onChange={(e) => setBookEmail(e.target.value)}
                       placeholder="you@school.org"
-                      className="w-full rounded-xl border border-white/15 bg-black/50 px-3.5 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#FFBA24] focus:outline-none"
+                      className={inputClass}
                     />
                   </div>
                 </div>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-white/70">
+                    <label htmlFor="book-org" className={labelClass}>
                       School / Team / Org
                     </label>
                     <input
+                      id="book-org"
                       type="text"
                       value={bookOrg}
                       onChange={(e) => setBookOrg(e.target.value)}
                       placeholder="Optional"
-                      className="w-full rounded-xl border border-white/15 bg-black/50 px-3.5 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#FFBA24] focus:outline-none"
+                      className={inputClass}
                     />
                   </div>
                   <div>
-                    <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-white/70">
+                    <label htmlFor="book-lang" className={labelClass}>
                       Preferred Edition
                     </label>
                     <select
+                      id="book-lang"
                       value={bookLanguage}
                       onChange={(e) => setBookLanguage(e.target.value)}
-                      className="w-full rounded-xl border border-white/15 bg-[#111111] px-3.5 py-2.5 text-sm text-white focus:border-[#FFBA24] focus:outline-none"
+                      className={selectClass}
                     >
                       <option>Both Editions (English &amp; German)</option>
                       <option>English — How to Build a Car!</option>
@@ -201,15 +220,16 @@ export default function OutreachSignupModals({
                   </div>
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-white/70">
+                  <label htmlFor="book-notes" className={labelClass}>
                     Classroom Needs or Notes
                   </label>
                   <textarea
+                    id="book-notes"
                     rows={2}
                     value={bookNotes}
                     onChange={(e) => setBookNotes(e.target.value)}
                     placeholder="Interested in classroom copies, read-aloud PDFs, or translations..."
-                    className="w-full rounded-xl border border-white/15 bg-black/50 px-3.5 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#FFBA24] focus:outline-none"
+                    className={inputClass}
                   />
                 </div>
               </>
@@ -217,54 +237,58 @@ export default function OutreachSignupModals({
               <>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-white/70">
+                    <label htmlFor="showcase-school" className={labelClass}>
                       School / Organization *
                     </label>
                     <input
+                      id="showcase-school"
                       type="text"
                       required
                       value={schoolName}
                       onChange={(e) => setSchoolName(e.target.value)}
                       placeholder="e.g. Delmae Elementary"
-                      className="w-full rounded-xl border border-white/15 bg-black/50 px-3.5 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#FFBA24] focus:outline-none"
+                      className={inputClass}
                     />
                   </div>
                   <div>
-                    <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-white/70">
+                    <label htmlFor="showcase-contact" className={labelClass}>
                       Contact Name *
                     </label>
                     <input
+                      id="showcase-contact"
                       type="text"
                       required
                       value={contactName}
                       onChange={(e) => setContactName(e.target.value)}
                       placeholder="Teacher or coordinator"
-                      className="w-full rounded-xl border border-white/15 bg-black/50 px-3.5 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#FFBA24] focus:outline-none"
+                      className={inputClass}
                     />
                   </div>
                 </div>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-white/70">
+                    <label htmlFor="showcase-email" className={labelClass}>
                       Email *
                     </label>
                     <input
+                      id="showcase-email"
                       type="email"
                       required
                       value={contactEmail}
                       onChange={(e) => setContactEmail(e.target.value)}
                       placeholder="teacher@district.edu"
-                      className="w-full rounded-xl border border-white/15 bg-black/50 px-3.5 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#FFBA24] focus:outline-none"
+                      className={inputClass}
                     />
                   </div>
                   <div>
-                    <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-white/70">
+                    <label htmlFor="showcase-grade" className={labelClass}>
                       Grade Level / Event
                     </label>
                     <select
+                      id="showcase-grade"
                       value={gradeLevel}
                       onChange={(e) => setGradeLevel(e.target.value)}
-                      className="w-full rounded-xl border border-white/15 bg-[#111111] px-3.5 py-2.5 text-sm text-white focus:border-[#FFBA24] focus:outline-none"
+                      className={selectClass}
                     >
                       <option>Elementary School</option>
                       <option>Middle School</option>
@@ -274,13 +298,14 @@ export default function OutreachSignupModals({
                   </div>
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-white/70">
+                  <label htmlFor="showcase-format" className={labelClass}>
                     Showcase Format
                   </label>
                   <select
+                    id="showcase-format"
                     value={visitFormat}
                     onChange={(e) => setVisitFormat(e.target.value)}
-                    className="w-full rounded-xl border border-white/15 bg-[#111111] px-3.5 py-2.5 text-sm text-white focus:border-[#FFBA24] focus:outline-none"
+                    className={selectClass}
                   >
                     <option>FTC 772 visits our school</option>
                     <option>Students visit GSSM robotics lab</option>
@@ -288,31 +313,32 @@ export default function OutreachSignupModals({
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-white/70">
+                  <label htmlFor="showcase-notes" className={labelClass}>
                     Preferred Dates &amp; Student Count
                   </label>
                   <textarea
+                    id="showcase-notes"
                     rows={2}
                     value={showcaseNotes}
                     onChange={(e) => setShowcaseNotes(e.target.value)}
                     placeholder="Share preferred months, assembly size, or STEM Night details..."
-                    className="w-full rounded-xl border border-white/15 bg-black/50 px-3.5 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#FFBA24] focus:outline-none"
+                    className={inputClass}
                   />
                 </div>
               </>
             )}
 
-            <div className="flex flex-wrap items-center justify-end gap-3 pt-2">
+            <div className="flex flex-wrap items-center justify-end gap-2.5 sm:gap-3 pt-3">
               <button
                 type="button"
                 onClick={onClose}
-                className="glass-pill rounded-full px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-white/70 hover:text-white transition-colors"
+                className="rounded-full border border-white/15 bg-white/5 px-5 py-2.5 font-sans text-xs font-semibold [font-variant-caps:all-small-caps] tracking-[0.14em] text-white/80 whitespace-nowrap hover:border-[#FFBA24]/50 hover:bg-white/10 hover:text-white transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFBA24]"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="rounded-full bg-[#FFBA24] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-black shadow-lg hover:bg-[#FFD876] transition-all"
+                className="rounded-full bg-[#FFBA24] px-5 sm:px-6 py-2.5 font-sans text-xs font-semibold [font-variant-caps:all-small-caps] tracking-[0.14em] text-black whitespace-nowrap shadow-[0_8px_22px_rgba(190,120,0,0.34)] hover:bg-[#FFD876] transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFBA24]"
               >
                 {isBooks ? "Join Mailing List →" : "Request Showcase →"}
               </button>
@@ -320,24 +346,24 @@ export default function OutreachSignupModals({
           </form>
         ) : (
           <div className="mt-6 space-y-4">
-            <div className="rounded-2xl border border-[#FFBA24]/30 bg-[#FFBA24]/10 p-4 text-sm text-white/90">
+            <div className="rounded-2xl border border-[#FFBA24]/30 bg-[#FFBA24]/10 p-4 font-sans text-sm text-white/90 leading-relaxed">
               Your {isBooks ? "mailing list signup" : "showcase request"} is ready for{" "}
               <span className="font-semibold text-[#FFBA24]">contact@ftc772.org</span>. Your email app should open with these details pre-filled—or use the buttons below.
             </div>
-            <pre className="max-h-40 overflow-y-auto whitespace-pre-wrap rounded-2xl border border-white/10 bg-black/60 p-3.5 text-xs text-white/75 font-mono">
+            <pre className="font-num max-h-40 overflow-y-auto whitespace-pre-wrap rounded-2xl border border-white/10 bg-black/60 p-3.5 text-xs leading-relaxed text-white/80">
               {bodyText}
             </pre>
-            <div className="flex flex-wrap items-center justify-end gap-3">
+            <div className="flex flex-wrap items-center justify-end gap-2.5 sm:gap-3">
               <button
                 type="button"
                 onClick={handleCopy}
-                className="glass-pill rounded-full px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-white hover:border-[#FFBA24]/50 transition-colors"
+                className="rounded-full border border-white/15 bg-white/5 px-5 py-2.5 font-sans text-xs font-semibold [font-variant-caps:all-small-caps] tracking-[0.14em] text-white whitespace-nowrap hover:border-[#FFBA24]/50 hover:bg-white/10 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFBA24]"
               >
                 {copied ? "Copied ✓" : "Copy Details"}
               </button>
               <a
                 href={mailtoHref}
-                className="rounded-full bg-[#FFBA24] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-black shadow-lg hover:bg-[#FFD876] transition-all"
+                className="rounded-full bg-[#FFBA24] px-5 sm:px-6 py-2.5 font-sans text-xs font-semibold [font-variant-caps:all-small-caps] tracking-[0.14em] text-black whitespace-nowrap shadow-[0_8px_22px_rgba(190,120,0,0.34)] hover:bg-[#FFD876] transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFBA24]"
               >
                 Open Email Draft →
               </a>

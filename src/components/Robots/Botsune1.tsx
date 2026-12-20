@@ -1,15 +1,19 @@
 "use client";
-import Image from "next/image";
 import SectionTitle from "../Common/SectionTitle";
 import RobotInfoBox from "./RobotInfoBox";
+import RobotRenderStage, { type RobotBounds } from "./RobotRenderStage";
 import { useInView } from "@/hooks/useInView";
 import { useMemo } from "react";
 
-const checkIcon = (
-  <svg width="16" height="13" viewBox="0 0 16 13" className="fill-current">
-    <path d="M5.8535 12.6631C5.65824 12.8584 5.34166 12.8584 5.1464 12.6631L0.678505 8.1952C0.483242 7.99994 0.483242 7.68336 0.678505 7.4881L2.32921 5.83739C2.52467 5.64193 2.84166 5.64216 3.03684 5.83791L5.14622 7.95354C5.34147 8.14936 5.65859 8.14952 5.85403 7.95388L13.3797 0.420561C13.575 0.22513 13.8917 0.225051 14.087 0.420383L15.7381 2.07143C15.9333 2.26669 15.9333 2.58327 15.7381 2.77854L5.8535 12.6631Z" />
-  </svg>
-);
+const MIKU1_BOUNDS: RobotBounds = {
+  naturalWidth: 1200,
+  naturalHeight: 675,
+  x0: 165,
+  y0: 9,
+  x1: 995,
+  y1: 675,
+  heightScale: 0.95,
+};
 
 const Botsune1 = () => {
   const observerOptions = useMemo(() => ({
@@ -21,7 +25,7 @@ const Botsune1 = () => {
   const quickFacts = [
     { label: "Name", value: "Botsune Miku I" },
     { label: "Status", value: "In Service" },
-    { label: "Season", value: "2025-26" },
+    { label: "Season", value: "2025-26 Decode" },
     { label: "Drive", value: "Custom" },
   ];
 
@@ -37,44 +41,38 @@ const Botsune1 = () => {
   ];
 
   return (
-    <section id="botsune" className="relative overflow-hidden pt-16 md:pt-20 lg:pt-28">
+    <section id="botsune" className="relative overflow-x-clip pt-14 md:pt-20 lg:pt-24">
       <div className="container relative z-10">
-        <div className="border-b border-white/10 pb-16 md:pb-20 lg:pb-28">
-          <div className="-mx-4 flex flex-wrap-reverse items-center">
-            <div className="w-full px-4 lg:w-1/2">
-              <div ref={ref} className="glass-panel rounded-[28px] p-6 sm:p-8 mb-6">
-                <SectionTitle
-                  title="Botsune Miku I"
-                  paragraph="Botsune Miku is the first iteration robot for Golden Dragons' 2025-26 season. 
-                              Miku has competed at both the SC Midlands Tournament and the SC State Championship, where it was the tournament winning robot at each event.
-                              This robot features a spindexer design that allows it to actively sort artifacts on field. It also contains a turreted shooter that can point
-                              at the goal from anywhere on the field, and an indexer system that allows the robot to fire all 3 artifacts in 0.5 Seconds."
-                  mb="0"
-                  width="100%"
-                  gradientActive={isInView}
-                />
-                <div className="my-6 border-t border-white/10" />
-                <RobotInfoBox
-                  quickFacts={quickFacts}
-                  schedule={schedule}
-                  abilities={abilities}
-                />
-              </div>
+        <div className="border-b border-white/10 pb-14 md:pb-20 lg:pb-24">
+          <div
+            ref={ref}
+            className="grid gap-6 sm:gap-8 lg:grid-cols-2 lg:items-start lg:gap-x-12 lg:gap-y-6 xl:gap-x-14"
+          >
+            <div className="order-1 min-w-0 lg:col-start-1 lg:row-start-1 [&_p]:max-w-[60ch]">
+              <SectionTitle
+                title="Botsune Miku I"
+                paragraph="Our first custom robot of the 2025-26 Decode season. Miku I won both the SC Midlands Tournament and SC State Championship. It used a spindexer to sort artifacts on the field, a turreted shooter that aimed from anywhere, and a MagSort indexer capable of firing 3 artifacts in 0.5 seconds."
+                mb="0"
+                width="100%"
+                titleClassName="pb-[0.14em] pr-6 -mb-[0.14em]"
+                gradientActive={isInView}
+              />
             </div>
-            <div className="w-full px-4 lg:w-1/2">
-              <div className="relative mx-auto aspect-[25/24] sm:mb-5 max-w-[500px] lg:mr-0 flex items-center justify-center">
-                <div className="relative w-full h-[380px] sm:h-[450px] md:h-[500px] flex items-center justify-center transition-transform duration-500 hover:scale-105">
-                  <div className="relative w-full h-full scale-[1.45] flex items-center justify-center">
-                    <Image
-                      src="/images/robot/render/Miku1_poster.webp"
-                      alt="Botsune Miku I CAD Preview"
-                      fill
-                      className="object-contain drop-shadow-[0_20px_35px_rgba(0,0,0,0.65)]"
-                      sizes="(max-width: 768px) 100vw, 500px"
-                    />
-                  </div>
-                </div>
-              </div>
+
+            <div className="order-2 relative z-0 flex items-center justify-center lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:sticky lg:top-28 lg:self-start lg:pt-4">
+              <RobotRenderStage
+                src="/images/robot/render/Miku1_poster.webp"
+                alt="Botsune Miku I CAD render"
+                bounds={MIKU1_BOUNDS}
+              />
+            </div>
+
+            <div className="order-3 min-w-0 glass-panel relative z-10 rounded-[28px] p-6 sm:p-8 lg:col-start-1 lg:row-start-2">
+              <RobotInfoBox
+                quickFacts={quickFacts}
+                schedule={schedule}
+                abilities={abilities}
+              />
             </div>
           </div>
         </div>

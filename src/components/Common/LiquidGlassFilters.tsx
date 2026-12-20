@@ -2,129 +2,137 @@
 
 import { useEffect, useState } from "react";
 
+interface NavigatorWithCapabilities extends Navigator {
+  deviceMemory?: number;
+  userAgentData?: {
+    mobile?: boolean;
+    brands?: Array<{ brand: string; version: string }>;
+  };
+}
+
 /**
- * Generates a smooth rounded-rectangle Snell's-law bevel displacement map.
- * Red = X displacement, Green = Y displacement (128 = zero displacement).
- * Flat center keeps text razor-sharp while beveled edges bend backdrop light.
+ * 3-tier Liquid Glass progressive enhancement controller:
+ * - Tier 0 (.glass-tier-0): smoked dark glass with zero live backdrop readback.
+ *   Triggered by prefers-reduced-transparency, prefers-contrast: more,
+ *   low-end deviceMemory/hardwareConcurrency (<= 4), or sustained poor frame times.
+ * - Tier 1 (default): blur-only backdrop-filter on major chrome/hero surfaces.
+ *   Used on mobile, Safari, and Firefox (no SVG url() refraction).
+ * - Tier 2 (.is-refracting): Chromium desktop only with adequate hardware and
+ *   no reduced-motion/transparency preferences. Mounts SVG refraction filters
+ *   pointing to cached external PNG maps in /images/glass/.
  */
-function createRefractionMap(
-  width: number,
-  height: number,
-  cornerRadiusPx: number,
-  bevelPx: number,
-  power = 1.65
-): string {
-  if (typeof document === "undefined") return "";
-  const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = height;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return "";
+export default function LiquidGlassFilters() {
+  const [isRefracting, setIsRefracting] = useState(false);
 
-  const img = ctx.createImageData(width, height);
-  const data = img.data;
-  const hx = width / 2;
-  const hy = height / 2;
-  const r = Math.min(cornerRadiusPx, hx, hy);
+  useEffect(() => {
+    const root = document.documentElement;
+    const nav = navigator as NavigatorWithCapabilities;
 
-  for (let y = 0; y < height; y++) {
-    const py = y + 0.5 - hy;
-    const ay = Math.abs(py);
-    const sy = py >= 0 ? 1 : -1;
+    const mqReducedTransparency = window.matchMedia("(prefers-reduced-transparency: reduce)");
+    const mqMoreContrast = window.matchMedia("(prefers-contrast: more)");
+    const mqReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-    for (let x = 0; x < width; x++) {
-      const px = x + 0.5 - hx;
-      const ax = Math.abs(px);
-      const sx = px >= 0 ? 1 : -1;
+    let fpsGuardedOut = false;
 
-      const qx = ax - (hx - r);
-      const qy = ay - (hy - r);
-      const ox = Math.max(qx, 0);
-      const oy = Math.max(qy, 0);
-      const dist = Math.min(Math.max(qx, qy), 0) + Math.hypot(ox, oy) - r;
-      const depth = -dist;
+    const evaluate = () => {
+      const reducedTransparency = mqReducedTransparency.matches;
+      const moreContrast = mqMoreContrast.matches;
+      const reducedMotion = mqReducedMotion.matches;
 
-      let dispX = 0;
-      let dispY = 0;
+      const mem = nav.deviceMemory;
+      const cores = nav.hardwareConcurrency;
+      const lowEndHardware =
+        (typeof mem === "number" && mem <= 4) || (typeof cores === "number" && cores <= 4);
 
-      if (depth >= 0 && depth < bevelPx) {
-        let nx = 0;
-        let ny = 0;
-        if (ox > 0 || oy > 0) {
-          const len = Math.hypot(ox, oy) || 1;
-          nx = (sx * ox) / len;
-          ny = (sy * oy) / len;
-        } else if (qx > qy) {
-          nx = sx;
-        } else {
-          ny = sy;
-        }
-
-        const t = 1 - depth / bevelPx;
-        const curve = Math.pow(Math.sin(t * Math.PI * 0.5), power);
-        dispX = -nx * curve;
-        dispY = -ny * curve;
+      if (reducedTransparency || moreContrast || lowEndHardware || fpsGuardedOut) {
+        root.classList.add("glass-tier-0");
+        root.classList.remove("is-refracting");
+        setIsRefracting(false);
+        return;
       }
 
-      const idx = (y * width + x) * 4;
-      data[idx] = Math.max(0, Math.min(255, Math.round(128 + dispX * 127)));
-      data[idx + 1] = Math.max(0, Math.min(255, Math.round(128 + dispY * 127)));
-      data[idx + 2] = 128;
-      data[idx + 3] = 255;
-    }
-  }
+      root.classList.remove("glass-tier-0");
 
-  ctx.putImageData(img, 0, 0);
-  return canvas.toDataURL("image/png");
-}
+      const brands = nav.userAgentData?.brands || [];
+      const isChromiumBrand = brands.some((b) =>
+        /Chromium|Google Chrome|Microsoft Edge|Brave|Opera/i.test(b.brand)
+      );
+      const isMobileUA =
+        nav.userAgentData?.mobile === true ||
+        /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+      const isDesktopWidth = window.innerWidth >= 1024;
+      const hasAdequateHardware =
+        (mem === undefined || mem > 4) && (cores === undefined || cores > 4);
 
-function RefractionFilter({
-  id,
-  mapUrl,
-  scale,
-}: {
-  id: string;
-  mapUrl: string;
-  scale: number;
-}) {
-  if (!mapUrl) return null;
+      const canRefract =
+        isChromiumBrand && !isMobileUA && isDesktopWidth && !reducedMotion && hasAdequateHardware;
 
-  return (
-    <filter
-      id={id}
-      x="0%"
-      y="0%"
-      width="100%"
-      height="100%"
-      colorInterpolationFilters="sRGB"
-    >
-      <feImage href={mapUrl} result="dispMap" preserveAspectRatio="none" />
-      <feDisplacementMap
-        in="SourceGraphic"
-        in2="dispMap"
-        scale={scale}
-        xChannelSelector="R"
-        yChannelSelector="G"
-      />
-    </filter>
-  );
-}
+      if (canRefract) {
+        root.classList.add("is-refracting");
+        setIsRefracting(true);
+      } else {
+        root.classList.remove("is-refracting");
+        setIsRefracting(false);
+      }
+    };
 
-export default function LiquidGlassFilters() {
-  const [maps, setMaps] = useState<{
-    card: string;
-    pill: string;
-    control: string;
-  } | null>(null);
+    evaluate();
 
-  // Generate displacement maps strictly after client mount to avoid SSR hydration mismatches
-  useEffect(() => {
-    setMaps({
-      card: createRefractionMap(256, 256, 34, 30, 1.7),
-      pill: createRefractionMap(512, 128, 64, 34, 1.5),
-      control: createRefractionMap(320, 128, 28, 26, 1.6),
-    });
+    mqReducedTransparency.addEventListener("change", evaluate);
+    mqMoreContrast.addEventListener("change", evaluate);
+    mqReducedMotion.addEventListener("change", evaluate);
+    window.addEventListener("resize", evaluate, { passive: true });
+
+    // Lightweight runtime FPS guard during initial scroll/interaction
+    let rafId = 0;
+    let lastTime = 0;
+    let slowFrames = 0;
+    let sampled = 0;
+    let guardDone = false;
+
+    const checkFrame = (now: number) => {
+      if (guardDone) return;
+      if (lastTime > 0) {
+        const dt = now - lastTime;
+        // Ignore tab-switch spikes (> 250ms); flag frames slower than 24fps (41.67ms)
+        if (dt < 250) {
+          sampled++;
+          if (dt > 41.67) slowFrames++;
+        }
+      }
+      lastTime = now;
+
+      if (sampled >= 20) {
+        guardDone = true;
+        if (slowFrames >= 8) {
+          fpsGuardedOut = true;
+          evaluate();
+        }
+        return;
+      }
+      rafId = requestAnimationFrame(checkFrame);
+    };
+
+    const startGuardOnScroll = () => {
+      if (!guardDone && !rafId) {
+        rafId = requestAnimationFrame(checkFrame);
+      }
+      window.removeEventListener("scroll", startGuardOnScroll);
+    };
+
+    window.addEventListener("scroll", startGuardOnScroll, { passive: true });
+
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      mqReducedTransparency.removeEventListener("change", evaluate);
+      mqMoreContrast.removeEventListener("change", evaluate);
+      mqReducedMotion.removeEventListener("change", evaluate);
+      window.removeEventListener("resize", evaluate);
+      window.removeEventListener("scroll", startGuardOnScroll);
+    };
   }, []);
+
+  if (!isRefracting) return null;
 
   return (
     <svg
@@ -140,13 +148,46 @@ export default function LiquidGlassFilters() {
       }}
     >
       <defs>
-        {maps && (
-          <>
-            <RefractionFilter id="lg-card" mapUrl={maps.card} scale={34} />
-            <RefractionFilter id="lg-pill" mapUrl={maps.pill} scale={28} />
-            <RefractionFilter id="lg-control" mapUrl={maps.control} scale={20} />
-          </>
-        )}
+        <filter id="lg-card" x="0%" y="0%" width="100%" height="100%" colorInterpolationFilters="sRGB">
+          <feImage href="/images/glass/lg-card.png" result="dispMap" preserveAspectRatio="none" />
+          <feDisplacementMap
+            in="SourceGraphic"
+            in2="dispMap"
+            scale={38}
+            xChannelSelector="R"
+            yChannelSelector="G"
+          />
+        </filter>
+        <filter id="lg-banner" x="0%" y="0%" width="100%" height="100%" colorInterpolationFilters="sRGB">
+          <feImage href="/images/glass/lg-banner.png" result="dispMap" preserveAspectRatio="none" />
+          <feDisplacementMap
+            in="SourceGraphic"
+            in2="dispMap"
+            scale={32}
+            xChannelSelector="R"
+            yChannelSelector="G"
+          />
+        </filter>
+        <filter id="lg-pill" x="0%" y="0%" width="100%" height="100%" colorInterpolationFilters="sRGB">
+          <feImage href="/images/glass/lg-pill.png" result="dispMap" preserveAspectRatio="none" />
+          <feDisplacementMap
+            in="SourceGraphic"
+            in2="dispMap"
+            scale={28}
+            xChannelSelector="R"
+            yChannelSelector="G"
+          />
+        </filter>
+        <filter id="lg-control" x="0%" y="0%" width="100%" height="100%" colorInterpolationFilters="sRGB">
+          <feImage href="/images/glass/lg-control.png" result="dispMap" preserveAspectRatio="none" />
+          <feDisplacementMap
+            in="SourceGraphic"
+            in2="dispMap"
+            scale={20}
+            xChannelSelector="R"
+            yChannelSelector="G"
+          />
+        </filter>
       </defs>
     </svg>
   );

@@ -64,23 +64,33 @@ export default function GoldBrushFill() {
     const ctx = canvas.getContext("2d", { alpha: true });
     if (!ctx) return;
 
-    let raf: number;
+    let raf = 0;
     let hovered = false;
+    let isInView = false;
     let p = 0;
     let sheenT = 0;
     let frameCount = 0;
     let arrowX = 0;
     let arrowY = 0;
     let bolts: Bolt[] = [];
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const FRAME_INTERVAL = 1000 / 30; // Cap to <= 30 fps
+    let lastDrawTime = 0;
 
-    /* ── sizing ───────────────────────────────────────────── */
+    /* ── sizing (use offsetWidth/offsetHeight so reveal scale() transforms never under-size the canvas) ── */
+    const getLayoutSize = () => ({
+      w: parent.offsetWidth + 4,
+      h: parent.offsetHeight + 4,
+    });
+
     const resize = () => {
       const r = parent.getBoundingClientRect();
-      const dpr = Math.min(devicePixelRatio || 1, 2);
-      canvas.width = r.width * dpr;
-      canvas.height = r.height * dpr;
-      canvas.style.width = `${r.width}px`;
-      canvas.style.height = `${r.height}px`;
+      const { w, h } = getLayoutSize();
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+      canvas.width = Math.max(1, Math.round(w * dpr));
+      canvas.height = Math.max(1, Math.round(h * dpr));
+      canvas.style.width = `${w}px`;
+      canvas.style.height = `${h}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       syncArrow(r);
     };
@@ -168,29 +178,91 @@ export default function GoldBrushFill() {
     /* ── events ───────────────────────────────────────────── */
     let lastTime = performance.now();
 
+    const startLoop = () => {
+      if (reducedMotion || raf || !isInView) return;
+      lastTime = performance.now();
+      lastDrawTime = 0;
+      raf = requestAnimationFrame(draw);
+    };
+
+    const stopLoop = () => {
+      if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    };
+
+    const drawStaticFill = () => {
+      const { w, h } = getLayoutSize();
+      ctx.clearRect(0, 0, w, h);
+      if (!hovered) return;
+      const gg = ctx.createLinearGradient(0, 0, w, h);
+      gg.addColorStop(0, "#FFECA2");
+      gg.addColorStop(0.5, "#FFBA24");
+      gg.addColorStop(1, "#BD6800");
+      ctx.fillStyle = gg;
+      ctx.fillRect(0, 0, w, h);
+    };
+
     const enter = () => {
       hovered = true;
-      lastTime = performance.now();
-      const r = parent.getBoundingClientRect();
-      syncArrow(r);
-      genLightning(r.width, r.height);
+      if (reducedMotion) {
+        drawStaticFill();
+        return;
+      }
+      resize();
+      const { w, h } = getLayoutSize();
+      genLightning(w, h);
+      startLoop();
     };
 
     const leave = () => {
       hovered = false;
+      if (reducedMotion) {
+        drawStaticFill();
+        return;
+      }
+      if (p > 0.001) startLoop();
     };
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        isInView = entry.isIntersecting;
+        if (!isInView) {
+          stopLoop();
+        } else if (hovered || p > 0.001) {
+          startLoop();
+        }
+      },
+      { rootMargin: "80px 0px" }
+    );
+    io.observe(parent);
 
     parent.addEventListener("mouseenter", enter);
     parent.addEventListener("mouseleave", leave);
 
-    /* ── render loop ──────────────────────────────────────── */
+    /* ── render loop (<= 30 fps, idle-stopped when not hovered/fading or offscreen) ── */
     const draw = (now: number) => {
+      raf = 0;
+      if (!isInView) return;
+
+      if (lastDrawTime && now - lastDrawTime < FRAME_INTERVAL) {
+        raf = requestAnimationFrame(draw);
+        return;
+      }
+      lastDrawTime = now;
+
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now;
 
       const r = parent.getBoundingClientRect();
-      const w = r.width,
-        h = r.height;
+      const { w, h } = getLayoutSize();
+      if (
+        Math.abs(parseFloat(canvas.style.width || "0") - w) > 0.5 ||
+        Math.abs(parseFloat(canvas.style.height || "0") - h) > 0.5
+      ) {
+        resize();
+      }
       syncArrow(r);
       frameCount++;
 
@@ -331,13 +403,14 @@ export default function GoldBrushFill() {
         ctx.restore();
       }
 
-      raf = requestAnimationFrame(draw);
+      if (hovered || p > 0.001) {
+        raf = requestAnimationFrame(draw);
+      }
     };
 
-    raf = requestAnimationFrame(draw);
-
     return () => {
-      cancelAnimationFrame(raf);
+      stopLoop();
+      io.disconnect();
       ro.disconnect();
       parent.removeEventListener("mouseenter", enter);
       parent.removeEventListener("mouseleave", leave);
@@ -347,7 +420,7 @@ export default function GoldBrushFill() {
   return (
     <canvas
       ref={canvasRef}
-      className="pointer-events-none absolute inset-0 z-0 h-full w-full"
+      className="pointer-events-none absolute -inset-[2px] z-0 rounded-[34px]"
       aria-hidden="true"
     />
   );

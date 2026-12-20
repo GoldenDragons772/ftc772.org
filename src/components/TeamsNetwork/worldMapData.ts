@@ -15,6 +15,8 @@ export interface MapPinCoord {
   count: number;
   label: string;
   badgePosition: "top" | "bottom";
+  labelOffsetX?: number;
+  labelOffsetY?: number;
   x: number;
   y: number;
   xPercent: number;
@@ -49,6 +51,8 @@ export const MAP_PIN_COORDS: MapPinCoord[] = [
       33.9
     ],
     "badgePosition": "bottom",
+    "labelOffsetX": -22,
+    "labelOffsetY": 26,
     "x": 291.2,
     "y": 179,
     "xPercent": 29.12,
@@ -66,6 +70,8 @@ export const MAP_PIN_COORDS: MapPinCoord[] = [
       53.5
     ],
     "badgePosition": "top",
+    "labelOffsetX": -14,
+    "labelOffsetY": -24,
     "x": 234.6,
     "y": 118,
     "xPercent": 23.46,
@@ -83,6 +89,8 @@ export const MAP_PIN_COORDS: MapPinCoord[] = [
       53.34
     ],
     "badgePosition": "bottom",
+    "labelOffsetX": -52,
+    "labelOffsetY": 24,
     "x": 485.3,
     "y": 118.5,
     "xPercent": 48.53,
@@ -100,6 +108,8 @@ export const MAP_PIN_COORDS: MapPinCoord[] = [
       51.5
     ],
     "badgePosition": "top",
+    "labelOffsetX": 2,
+    "labelOffsetY": -28,
     "x": 499.7,
     "y": 124.1,
     "xPercent": 49.97,
@@ -117,6 +127,8 @@ export const MAP_PIN_COORDS: MapPinCoord[] = [
       45.4
     ],
     "badgePosition": "top",
+    "labelOffsetX": 38,
+    "labelOffsetY": -22,
     "x": 562.5,
     "y": 142.8,
     "xPercent": 56.25,
@@ -134,6 +146,8 @@ export const MAP_PIN_COORDS: MapPinCoord[] = [
       38.2
     ],
     "badgePosition": "bottom",
+    "labelOffsetX": 6,
+    "labelOffsetY": 26,
     "x": 560.1,
     "y": 165.4,
     "xPercent": 56.01,
@@ -151,6 +165,8 @@ export const MAP_PIN_COORDS: MapPinCoord[] = [
       43.5
     ],
     "badgePosition": "top",
+    "labelOffsetX": 42,
+    "labelOffsetY": -24,
     "x": 684.4,
     "y": 148.8,
     "xPercent": 68.44,

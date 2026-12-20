@@ -2,6 +2,8 @@ import { Team } from "@/types/team";
 
 
 const teamData: Team[] = [
+  // TODO(team-verify): Alex and Divya are listed under type: "captain" without Captain role tags.
+  // Confirm whether they should carry Captain badges or move to type: "member".
   {
     id: 1,
     image: "albert.jpg",

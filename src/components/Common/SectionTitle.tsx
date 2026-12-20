@@ -16,27 +16,23 @@ const SectionTitle = ({
   gradientActive?: boolean;
 }) => {
   return (
-    <>
-      <div
-        className={`w-full ${center ? "mx-auto text-center" : ""}`}
-        style={{ maxWidth: width, marginBottom: mb }}
-      >
-        <div className="relative mb-4">
-          <h2 className={`font-display text-3xl lowercase !leading-tight text-white sm:text-4xl md:text-[45px] ${titleClassName}`}>
-            {title}
-          </h2>
-          <h2 
-            className={`absolute inset-0 font-display text-3xl lowercase !leading-tight gold-shine transition-opacity duration-700 sm:text-4xl md:text-[45px] ${gradientActive ? "opacity-100" : "opacity-0"}`}
-            aria-hidden="true"
-          >
-            {title}
-          </h2>
-        </div>
-        <p className="text-sm font-normal !leading-relaxed text-white/80 md:text-base">
-          {paragraph}
-        </p>
+    <div
+      className={`w-full ${center ? "mx-auto text-center" : ""}`}
+      style={{ maxWidth: width, marginBottom: mb }}
+    >
+      <div className="relative mb-4 overflow-visible">
+        <h2
+          className={`font-display text-[clamp(1.38rem,2.45vw,2.4rem)] lowercase !leading-[1.18] tracking-[0.04em] transition-colors duration-500 overflow-visible pr-4 pt-0.5 pb-1 ${
+            gradientActive ? "gold-shine" : "text-white"
+          } ${titleClassName}`}
+        >
+          {title}
+        </h2>
       </div>
-    </>
+      <p className={`max-w-[60ch] text-sm font-normal !leading-relaxed text-white/80 md:text-base ${center ? "mx-auto" : ""}`}>
+        {paragraph}
+      </p>
+    </div>
   );
 };
 

@@ -35,7 +35,7 @@ export default function ErrorBoundary({
   }, [error]);
 
   return (
-    <div className="min-h-[70vh] flex items-center justify-center px-4 py-24">
+    <div className="min-h-[70svh] flex items-center justify-center px-4 py-24">
       <div className="relative max-w-lg w-full rounded-3xl glass-panel p-8 text-center border border-white/10 shadow-2xl">
         <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FFBA24]/10 border border-[#FFBA24]/30 text-[#FFBA24] shadow-[0_0_20px_rgba(255,186,36,0.2)]">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">

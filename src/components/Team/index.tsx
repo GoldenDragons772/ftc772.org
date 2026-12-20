@@ -1,41 +1,89 @@
 "use client";
-import React, { useState, useEffect, useCallback } from 'react'
-import teamData from './teamData'
-import Image from 'next/image'
-import { Team as TeamType } from '@/types/team'
+import React, { useState, useEffect, useCallback } from "react";
+import teamData from "./teamData";
+import { Team as TeamType } from "@/types/team";
+
+function getInitials(name: string): string {
+  const cleaned = name.replace(/["']/g, "").trim();
+  const parts = cleaned.split(/\s+/);
+  if (parts.length >= 2) {
+    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+  }
+  return cleaned.slice(0, 2).toUpperCase();
+}
+
+function TeamAvatar({
+  src,
+  name,
+  sizeClass,
+  eager = false,
+  className = "",
+}: {
+  src: string;
+  name: string;
+  sizeClass: string;
+  eager?: boolean;
+  className?: string;
+}) {
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
+
+  if (failed) {
+    return (
+      <div
+        aria-hidden="true"
+        className={`${sizeClass} flex items-center justify-center rounded-full border border-[#FFBA24]/45 bg-gradient-to-br from-[#FFBA24]/25 via-[#181510] to-[#0B0A08] font-num font-extrabold text-[#FFD876] tracking-wider leading-none select-none ${className}`}
+      >
+        {getInitials(name)}
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={src}
+      alt=""
+      loading={eager ? "eager" : "lazy"}
+      decoding={eager ? "sync" : "async"}
+      onError={() => setFailed(true)}
+      className={`${sizeClass} rounded-full border border-white/15 bg-[#121218] object-cover ${className}`}
+    />
+  );
+}
 
 function Team() {
   const [selectedMember, setSelectedMember] = useState<TeamType | null>(null);
 
   const captains = teamData
-    .filter(user => user.type === 'captain')
+    .filter((user) => user.type === "captain")
     .sort((a, b) => {
-      const aLeadershipCount = a.role.filter(r => r.toLowerCase().includes('captain')).length;
-      const bLeadershipCount = b.role.filter(r => r.toLowerCase().includes('captain')).length;
+      const aLeadershipCount = a.role.filter((r) => r.toLowerCase().includes("captain")).length;
+      const bLeadershipCount = b.role.filter((r) => r.toLowerCase().includes("captain")).length;
       if (aLeadershipCount !== bLeadershipCount) {
         return bLeadershipCount - aLeadershipCount;
       }
       return a.name.localeCompare(b.name);
     });
   const members = teamData
-    .filter(user => user.type === 'member')
+    .filter((user) => user.type === "member")
     .sort((a, b) => a.name.localeCompare(b.name));
-  const alumni = teamData.filter(user => user.type === 'mentor').sort((a, b) => {
-    const yearA = a.gradYear ? parseInt(a.gradYear, 10) : 0;
-    const yearB = b.gradYear ? parseInt(b.gradYear, 10) : 0;
-    
-    if (yearA !== yearB) {
-      return yearB - yearA;
-    }
-    
-    return a.name.localeCompare(b.name);
-  });
+  const alumni = teamData
+    .filter((user) => user.type === "mentor")
+    .sort((a, b) => {
+      const yearA = a.gradYear ? parseInt(a.gradYear, 10) : 0;
+      const yearB = b.gradYear ? parseInt(b.gradYear, 10) : 0;
+      if (yearA !== yearB) return yearB - yearA;
+      return a.name.localeCompare(b.name);
+    });
 
   const allInteractiveMembers = [...captains, ...members, ...alumni];
 
   const handlePrevMember = useCallback(() => {
     if (!selectedMember) return;
-    const currentIndex = allInteractiveMembers.findIndex(m => m.id === selectedMember.id);
+    const currentIndex = allInteractiveMembers.findIndex((m) => m.id === selectedMember.id);
     if (currentIndex === -1) return;
     const prevIndex = (currentIndex - 1 + allInteractiveMembers.length) % allInteractiveMembers.length;
     setSelectedMember(allInteractiveMembers[prevIndex]);
@@ -43,7 +91,7 @@ function Team() {
 
   const handleNextMember = useCallback(() => {
     if (!selectedMember) return;
-    const currentIndex = allInteractiveMembers.findIndex(m => m.id === selectedMember.id);
+    const currentIndex = allInteractiveMembers.findIndex((m) => m.id === selectedMember.id);
     if (currentIndex === -1) return;
     const nextIndex = (currentIndex + 1) % allInteractiveMembers.length;
     setSelectedMember(allInteractiveMembers[nextIndex]);
@@ -52,63 +100,94 @@ function Team() {
   useEffect(() => {
     if (!selectedMember) return;
 
-    // Lock body scroll
     const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    document.body.style.overflow = "hidden";
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setSelectedMember(null);
-      } else if (e.key === 'ArrowLeft') {
-        handlePrevMember();
-      } else if (e.key === 'ArrowRight') {
-        handleNextMember();
-      }
+      if (e.key === "Escape") setSelectedMember(null);
+      else if (e.key === "ArrowLeft") handlePrevMember();
+      else if (e.key === "ArrowRight") handleNextMember();
     };
 
-    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener("keydown", handleKeyDown);
     return () => {
       document.body.style.overflow = originalOverflow;
-      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener("keydown", handleKeyDown);
     };
   }, [selectedMember, handlePrevMember, handleNextMember]);
 
   const getRoleStyle = (role: string) => {
     const r = role.toLowerCase();
-    const isCaptain = r.includes('captain');
-    
-    let baseColor = 'gray';
-    let borderClass = 'border-gray-500/60';
-    
-    if (r.includes('mech')) { baseColor = isCaptain ? 'purple' : 'pastel-purple'; borderClass = isCaptain ? 'border-purple-500/60' : 'border-purple-400/60'; }
-    else if (r.includes('soft')) { baseColor = isCaptain ? 'blue' : 'pastel-blue'; borderClass = isCaptain ? 'border-blue-500/60' : 'border-blue-400/60'; }
-    else if (r.includes('drive')) { baseColor = isCaptain ? 'orange' : 'pastel-orange'; borderClass = 'border-orange-400/60'; }
-    else if (r.includes('strat')) { baseColor = 'orange'; borderClass = 'border-orange-500/60'; }
-    else if (r.includes('elect')) { baseColor = 'yellow'; borderClass = 'border-[#FFBA24]/60'; }
-    else if (r.includes('outreach') || r.includes('port')) { baseColor = isCaptain ? 'pink' : 'pastel-pink'; borderClass = isCaptain ? 'border-pink-500/60' : 'border-pink-400/60'; }
-    else if (r.includes('scout')) { baseColor = 'cyan'; borderClass = 'border-cyan-400/60'; }
-    else if (r.includes('design') || r.includes('media')) { baseColor = 'green'; borderClass = 'border-green-500/60'; }
-    else if (r.includes('cnc')) { baseColor = 'indigo'; borderClass = 'border-indigo-500/60'; }
+    const isCaptain = r.includes("captain");
 
-    const bgClass = isCaptain ? `metallic-${baseColor} border-[rgba(255,255,255,0.4)]` : `bg-black/20 ${borderClass}`;
-    const textClass = isCaptain ? (baseColor === 'yellow' || baseColor.startsWith('pastel-') ? 'text-black' : 'text-white') : 'text-white/80';
-    
+    let baseColor = "gray";
+    let borderClass = "border-gray-500/60";
+
+    if (r.includes("mech")) {
+      baseColor = isCaptain ? "purple" : "pastel-purple";
+      borderClass = isCaptain ? "border-purple-500/60" : "border-purple-400/60";
+    } else if (r.includes("soft")) {
+      baseColor = isCaptain ? "blue" : "pastel-blue";
+      borderClass = isCaptain ? "border-blue-500/60" : "border-blue-400/60";
+    } else if (r.includes("drive")) {
+      baseColor = isCaptain ? "orange" : "pastel-orange";
+      borderClass = "border-orange-400/60";
+    } else if (r.includes("strat")) {
+      baseColor = "orange";
+      borderClass = "border-orange-500/60";
+    } else if (r.includes("elect")) {
+      baseColor = "yellow";
+      borderClass = "border-[#FFBA24]/60";
+    } else if (r.includes("outreach") || r.includes("port")) {
+      baseColor = isCaptain ? "pink" : "pastel-pink";
+      borderClass = isCaptain ? "border-pink-500/60" : "border-pink-400/60";
+    } else if (r.includes("scout")) {
+      baseColor = "cyan";
+      borderClass = "border-cyan-400/60";
+    } else if (r.includes("design") || r.includes("media")) {
+      baseColor = "green";
+      borderClass = "border-green-500/60";
+    } else if (r.includes("cnc")) {
+      baseColor = "indigo";
+      borderClass = "border-indigo-500/60";
+    }
+
+    const bgClass = isCaptain
+      ? `metallic-${baseColor} border-[rgba(255,255,255,0.4)]`
+      : `bg-black/30 ${borderClass}`;
+    const textClass = isCaptain
+      ? baseColor === "yellow" || baseColor.startsWith("pastel-")
+        ? "text-black"
+        : "text-white"
+      : "text-white/85";
+
     return { bgClass, textClass };
   };
 
-  const selectedIndex = selectedMember ? allInteractiveMembers.findIndex(m => m.id === selectedMember.id) : -1;
+  const selectedIndex = selectedMember
+    ? allInteractiveMembers.findIndex((m) => m.id === selectedMember.id)
+    : -1;
+
+  const smallCapsStyle: React.CSSProperties = {
+    fontFamily: '"Montserrat", system-ui, sans-serif',
+    fontVariantCaps: "all-small-caps",
+  };
 
   return (
     <>
-      <section id="team" className="relative overflow-hidden">
-        <div className="container relative z-10 py-16 md:py-18 lg:py-24">
-
-          <div className="mb-4 flex justify-center">
-            <div className="glass-pill rounded-full px-6 py-2 text-m font-semibold uppercase tracking-[0.5em] text-yellow">
+      <section id="team" className="relative overflow-x-clip">
+        <div className="container relative z-10 max-w-[1400px] px-4 sm:px-6 lg:px-8 py-12 md:py-16 lg:py-20">
+          <div className="mb-7 flex justify-center">
+            <h2
+              className="glass-pill rounded-full px-6 py-2 text-sm sm:text-base font-semibold tracking-[0.26em] sm:tracking-[0.30em] text-yellow"
+              style={smallCapsStyle}
+            >
               Captains
-            </div>
+            </h2>
           </div>
-          <div className="userProfiles flex flex-wrap justify-center items-stretch gap-4 mb-8">
+
+          {/* Balanced 1x6 / 2x3 / 3x2 / 6x1 grid — eliminates orphan wrap, badge clipping, and equalizes card heights */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 2xl:grid-cols-6 gap-4 2xl:gap-3.5 items-stretch mb-14">
             {captains.map((user) => (
               <div
                 key={user.id}
@@ -117,36 +196,49 @@ function Team() {
                 tabIndex={0}
                 aria-label={`View bio for ${user.name}`}
                 onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
+                  if (e.key === "Enter" || e.key === " ") {
                     e.preventDefault();
                     setSelectedMember(user);
                   }
                 }}
-                className="team-card captain-card glass-panel relative w-52 min-h-[220px] flex flex-col py-4 px-4 rounded-[24px] overflow-hidden border-yellow/55 transition-all duration-300 hover:-translate-y-2 hover:border-yellow hover:shadow-[0_20px_60px_rgba(251,176,64,0.45)] cursor-pointer select-none group focus:outline-none focus-visible:ring-2 focus-visible:ring-yellow"
+                className="team-card captain-card glass-panel relative h-full min-h-[276px] flex flex-col items-center py-5 px-2.5 sm:px-3.5 2xl:px-2.5 rounded-[24px] border-yellow/55 transition-transform duration-300 hover:-translate-y-1.5 hover:border-yellow hover:shadow-[0_18px_48px_rgba(251,176,64,0.35)] cursor-pointer select-none group focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow"
               >
                 <div
-                  className="absolute top-3 right-3 flex h-6 w-6 items-center justify-center rounded-full bg-black/60 border border-yellow/40 text-yellow opacity-0 group-hover:opacity-100 transition-all duration-200 shadow-sm pointer-events-none"
+                  className="absolute top-3 right-3 flex h-6 w-6 items-center justify-center rounded-full bg-black/60 border border-yellow/40 text-yellow opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"
                   aria-hidden="true"
                 >
-                  <svg className="w-3 h-3 transition-transform duration-200 group-hover:translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
                   </svg>
                 </div>
-                <div className="image w-full h-24 flex justify-center">
-                  <Image width={96} height={96} className='rounded-full border border-white/10 object-cover w-24 h-24 group-hover:ring-2 group-hover:ring-yellow/60 transition-all duration-300' src={`/images/team/members/${user.image}`} alt={user.name} />
+                <TeamAvatar
+                  src={`/images/team/members/${user.image}`}
+                  name={user.name}
+                  sizeClass="w-24 h-24 text-xl flex-shrink-0"
+                  eager
+                  className="group-hover:ring-2 group-hover:ring-yellow/60 transition-all duration-300"
+                />
+                <div className="pt-3 px-1.5 text-center font-names lowercase tracking-[0.04em] whitespace-nowrap leading-[1.25] font-bold text-[15px] overflow-visible">
+                  <span className="gold-shine">{user.name}</span>
                 </div>
-                <div className="pt-3 text-center font-names lowercase tracking-wide whitespace-nowrap leading-snug font-bold gold-shine drop-shadow-[0_0_10px_rgba(255,186,36,0.3)] text-[16px]">
-                  {user.name}
-                </div>
-                <div className="role mt-3 flex flex-wrap justify-center items-center content-start gap-1.5 text-center flex-grow">
+                <div className="role mt-3 flex flex-wrap justify-center items-start content-start gap-1.5 text-center w-full flex-grow">
                   {user.role.map((role, idx) => {
                     const style = getRoleStyle(role);
                     const rLower = role.toLowerCase();
-                    const isLongBadge = rLower.includes('drive') || rLower.includes('strat') || ((rLower.includes('outreach') || rLower.includes('port')) && rLower.includes('captain'));
-                    const badgeTextSize = isLongBadge ? 'text-[8.5px]' : 'text-[10px]';
+                    const isLongBadge =
+                      rLower.includes("drive") ||
+                      rLower.includes("strat") ||
+                      ((rLower.includes("outreach") || rLower.includes("port")) &&
+                        rLower.includes("captain"));
                     return (
-                      <div key={idx} className={`inline-flex items-center justify-center h-[22px] rounded-full border ${style.bgClass} px-3`}>
-                        <span className={`${badgeTextSize} font-semibold uppercase tracking-[0.15em] whitespace-nowrap ${style.textClass} mt-[1px]`}>
+                      <div
+                        key={idx}
+                        className={`inline-flex items-center justify-center min-h-[22px] rounded-full border ${style.bgClass} ${isLongBadge ? "px-2" : "px-2.5"} py-[4px] max-w-full`}
+                      >
+                        <span
+                          className={`text-[11px] font-semibold ${isLongBadge ? "tracking-[0.03em]" : "tracking-[0.09em]"} leading-none whitespace-nowrap ${style.textClass}`}
+                          style={smallCapsStyle}
+                        >
                           {role}
                         </span>
                       </div>
@@ -157,13 +249,16 @@ function Team() {
             ))}
           </div>
 
-          <div className="mt-16 mb-8 flex items-center gap-6">
-            <h2 className="glass-pill rounded-full px-6 py-2 text-xl md:text-2xl font-semibold uppercase tracking-[0.35em] text-yellow flex-shrink-0">
+          <div className="mt-14 mb-8 flex items-center gap-4 sm:gap-6">
+            <h2
+              className="glass-pill rounded-full px-5 sm:px-6 py-2 text-sm sm:text-base font-semibold tracking-[0.22em] sm:tracking-[0.28em] text-yellow flex-shrink-0"
+              style={smallCapsStyle}
+            >
               Team Members
             </h2>
-            <div className="h-[1px] bg-yellow/30 flex-grow rounded-full"></div>
+            <div className="divider-eased h-[1px] flex-grow rounded-full" />
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 mb-16">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 md:gap-5 items-stretch mb-16">
             {members.map((user) => (
               <div
                 key={user.id}
@@ -172,37 +267,45 @@ function Team() {
                 tabIndex={0}
                 aria-label={`View bio for ${user.name}`}
                 onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
+                  if (e.key === "Enter" || e.key === " ") {
                     e.preventDefault();
                     setSelectedMember(user);
                   }
                 }}
-                className="team-card member-card glass-panel relative flex items-center gap-5 py-4 px-5 rounded-[24px] overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:border-yellow/70 hover:shadow-[0_20px_50px_rgba(251,176,64,0.25)] cursor-pointer select-none group focus:outline-none focus-visible:ring-2 focus-visible:ring-yellow/50"
+                className="team-card member-card glass-panel relative h-full flex items-center gap-3.5 sm:gap-4 py-4 px-4 sm:px-5 rounded-[24px] transition-transform duration-300 hover:-translate-y-1 hover:border-yellow/70 hover:shadow-[0_18px_40px_rgba(251,176,64,0.22)] cursor-pointer select-none group focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow"
               >
                 <div
-                  className="absolute top-3 right-3 flex h-6 w-6 items-center justify-center rounded-full bg-black/60 border border-yellow/40 text-yellow opacity-0 group-hover:opacity-100 transition-all duration-200 shadow-sm pointer-events-none"
+                  className="absolute top-2.5 right-2.5 flex h-5 w-5 items-center justify-center rounded-full bg-black/60 border border-yellow/40 text-yellow opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"
                   aria-hidden="true"
                 >
-                  <svg className="w-3 h-3 transition-transform duration-200 group-hover:translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
                   </svg>
                 </div>
-                <div className="flex-shrink-0">
-                  <Image width={72} height={72} className='rounded-full border border-white/10 object-cover w-[72px] h-[72px] group-hover:ring-2 group-hover:ring-yellow/60 transition-all duration-300' src={`/images/team/members/${user.image}`} alt={user.name} />
-                </div>
-                <div className="flex flex-col flex-grow text-left overflow-hidden pr-6">
-                  <div className="flex items-center gap-2 mb-2 w-full overflow-hidden">
-                    <div className="font-names lowercase tracking-wide leading-snug truncate text-[16px] text-white group-hover:text-yellow transition-colors duration-200">{user.name}</div>
+                <TeamAvatar
+                  src={`/images/team/members/${user.image}`}
+                  name={user.name}
+                  sizeClass="w-16 h-16 sm:w-[72px] sm:h-[72px] text-lg flex-shrink-0"
+                  className="group-hover:ring-2 group-hover:ring-yellow/60 transition-all duration-300"
+                />
+                <div className="flex flex-col flex-grow min-w-0 text-left">
+                  <div className="flex items-center gap-2 mb-2 w-full pr-5">
+                    <div className="font-names lowercase tracking-[0.03em] leading-[1.25] text-[15px] sm:text-[16px] text-white group-hover:text-yellow transition-colors duration-200 overflow-visible pr-1">
+                      {user.name}
+                    </div>
                   </div>
                   <div className="flex flex-wrap items-center content-start gap-1.5">
                     {user.role.map((role, idx) => {
                       const style = getRoleStyle(role);
-                      const rLower = role.toLowerCase();
-                      const isLongBadge = rLower.includes('drive') || rLower.includes('strat') || ((rLower.includes('outreach') || rLower.includes('port')) && rLower.includes('captain'));
-                      const badgeTextSize = isLongBadge ? 'text-[8.5px]' : 'text-[10px]';
                       return (
-                        <div key={idx} className={`inline-flex items-center justify-center h-[22px] rounded-full border ${style.bgClass} px-3`}>
-                          <span className={`${badgeTextSize} font-semibold uppercase tracking-[0.15em] whitespace-nowrap ${style.textClass} mt-[1px]`}>
+                        <div
+                          key={idx}
+                          className={`inline-flex items-center justify-center min-h-[22px] rounded-full border ${style.bgClass} px-2.5 py-[4px]`}
+                        >
+                          <span
+                            className={`text-[11px] font-semibold tracking-[0.09em] leading-none whitespace-nowrap ${style.textClass}`}
+                            style={smallCapsStyle}
+                          >
                             {role}
                           </span>
                         </div>
@@ -214,15 +317,18 @@ function Team() {
             ))}
           </div>
 
-          <div className="mt-16 mb-8 flex items-center gap-6">
-            <h2 className="glass-pill rounded-full px-6 py-2 text-xl md:text-2xl font-semibold uppercase tracking-[0.35em] text-yellow flex-shrink-0">
+          <div className="mt-14 mb-8 flex items-center gap-4 sm:gap-6">
+            <h2
+              className="glass-pill rounded-full px-5 sm:px-6 py-2 text-sm sm:text-base font-semibold tracking-[0.22em] sm:tracking-[0.28em] text-yellow flex-shrink-0"
+              style={smallCapsStyle}
+            >
               Alumni
             </h2>
-            <div className="h-[1px] bg-yellow/30 flex-grow rounded-full"></div>
+            <div className="divider-eased h-[1px] flex-grow rounded-full" />
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 mb-16">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5 items-stretch mb-12">
             {alumni.map((user) => {
-              const isCaptain = user.role.some(role => role.toLowerCase().includes('captain'));
+              const isCaptain = user.role.some((role) => role.toLowerCase().includes("captain"));
               return (
                 <div
                   key={user.id}
@@ -231,40 +337,60 @@ function Team() {
                   tabIndex={0}
                   aria-label={`View profile for ${user.name}`}
                   onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
+                    if (e.key === "Enter" || e.key === " ") {
                       e.preventDefault();
                       setSelectedMember(user);
                     }
                   }}
-                  className={`team-card alumni-card glass-panel relative flex items-center gap-5 py-4 px-5 rounded-[24px] overflow-hidden transition-all duration-300 hover:-translate-y-1 cursor-pointer select-none group focus:outline-none focus-visible:ring-2 focus-visible:ring-yellow/50 ${isCaptain ? 'border-yellow/55 hover:shadow-[0_20px_60px_rgba(251,176,64,0.35)]' : 'hover:border-yellow/50 hover:shadow-[0_20px_60px_rgba(0,0,0,0.6)]'}`}
+                  className={`team-card alumni-card glass-panel relative h-full flex items-center gap-3.5 xl:gap-4 py-4 px-4 xl:px-5 rounded-[24px] transition-transform duration-300 hover:-translate-y-1 cursor-pointer select-none group focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow ${isCaptain
+                    ? "border-yellow/55 hover:shadow-[0_18px_48px_rgba(251,176,64,0.3)]"
+                    : "hover:border-yellow/50 hover:shadow-[0_18px_40px_rgba(0,0,0,0.55)]"
+                    }`}
                 >
                   <div
-                    className="absolute top-3 right-3 flex h-6 w-6 items-center justify-center rounded-full bg-black/60 border border-yellow/40 text-yellow opacity-0 group-hover:opacity-100 transition-all duration-200 shadow-sm pointer-events-none"
+                    className="absolute top-2.5 right-2.5 flex h-5 w-5 items-center justify-center rounded-full bg-black/60 border border-yellow/40 text-yellow opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"
                     aria-hidden="true"
                   >
-                    <svg className="w-3 h-3 transition-transform duration-200 group-hover:translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
                     </svg>
                   </div>
-                  <div className="flex-shrink-0">
-                    <Image width={72} height={72} className='rounded-full border border-white/10 object-cover w-[72px] h-[72px] group-hover:ring-2 group-hover:ring-yellow/50 transition-all duration-300' src={`/images/team/members/${user.image}`} alt={user.name} />
-                  </div>
-                  <div className="flex flex-col flex-grow text-left overflow-hidden pr-6">
-                    <div className="flex items-center gap-2 mb-2 w-full overflow-hidden">
-                      <div className={`font-names lowercase tracking-wide leading-snug truncate text-[16px] ${isCaptain ? 'gold-shine drop-shadow-[0_0_10px_rgba(255,186,36,0.3)] font-bold' : 'text-white group-hover:text-yellow transition-colors duration-200'}`}>{user.name}</div>
-                      <span className={`flex-shrink-0 rounded-[6px] ${user.gradYear === '26' ? 'metallic-yellow' : 'metallic-silver'} px-2 py-[2px] text-[9px] font-black tracking-widest text-black border border-[rgba(255,255,255,0.4)] shadow-[0_0_10px_rgba(255,186,36,0.2)] uppercase -translate-y-[2px]`}>
-                        C/O '{user.gradYear || '25'}
+                  <TeamAvatar
+                    src={`/images/team/members/${user.image}`}
+                    name={user.name}
+                    sizeClass="w-16 h-16 xl:w-[72px] xl:h-[72px] text-lg flex-shrink-0"
+                    className="group-hover:ring-2 group-hover:ring-yellow/50 transition-all duration-300"
+                  />
+                  <div className="flex flex-col flex-grow min-w-0 text-left">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mb-2 w-full pr-5">
+                      <div
+                        className={`font-names lowercase tracking-[0.03em] leading-[1.25] text-[15px] xl:text-[16px] overflow-visible pr-1 ${isCaptain
+                          ? "font-bold"
+                          : "text-white group-hover:text-yellow transition-colors duration-200"
+                          }`}
+                      >
+                        {isCaptain ? <span className="gold-shine">{user.name}</span> : user.name}
+                      </div>
+                      <span
+                        className={`font-num flex-shrink-0 rounded-[6px] ${user.gradYear === "26" ? "metallic-yellow" : "metallic-silver"
+                          } px-2 py-[3px] text-[10.5px] font-bold tracking-[0.06em] leading-none text-black border border-[rgba(255,255,255,0.4)] whitespace-nowrap`}
+                        style={smallCapsStyle}
+                      >
+                        C/O &apos;{user.gradYear || "25"}
                       </span>
                     </div>
                     <div className="flex flex-wrap items-center content-start gap-1.5">
                       {user.role.map((role, idx) => {
                         const style = getRoleStyle(role);
-                        const rLower = role.toLowerCase();
-                        const isLongBadge = rLower.includes('drive') || rLower.includes('strat') || ((rLower.includes('outreach') || rLower.includes('port')) && rLower.includes('captain'));
-                        const badgeTextSize = isLongBadge ? 'text-[8.5px]' : 'text-[10px]';
                         return (
-                          <div key={idx} className={`inline-flex items-center justify-center h-[22px] rounded-full border ${style.bgClass} px-3`}>
-                            <span className={`${badgeTextSize} font-semibold uppercase tracking-[0.15em] whitespace-nowrap ${style.textClass} mt-[1px]`}>
+                          <div
+                            key={idx}
+                            className={`inline-flex items-center justify-center min-h-[22px] rounded-full border ${style.bgClass} px-2.5 py-[4px]`}
+                          >
+                            <span
+                              className={`text-[11px] font-semibold tracking-[0.09em] leading-none whitespace-nowrap ${style.textClass}`}
+                              style={smallCapsStyle}
+                            >
                               {role}
                             </span>
                           </div>
@@ -279,7 +405,7 @@ function Team() {
         </div>
       </section>
 
-      {/* ─── DYNAMIC POP-OUT PROFILE MODAL ─── */}
+      {/* Profile Modal (single backdrop-filter surface on overlay — zero nested blur) */}
       {selectedMember && (
         <div
           role="dialog"
@@ -289,77 +415,84 @@ function Team() {
           onClick={() => setSelectedMember(null)}
         >
           <div
-            className="glass-panel-strong relative w-full max-w-lg md:max-w-xl overflow-hidden rounded-[32px] border-yellow/60 p-6 sm:p-8 shadow-[0_25px_70px_rgba(0,0,0,0.9),0_0_60px_rgba(251,176,64,0.3)] animate-pop-in text-white"
+            className="glass-panel-strong relative w-full max-w-lg md:max-w-xl max-h-[92svh] overflow-y-auto overflow-x-clip rounded-[32px] border-yellow/60 p-6 sm:p-8 shadow-[0_25px_70px_rgba(0,0,0,0.9),0_0_50px_rgba(251,176,64,0.28)] animate-pop-in text-white"
+            style={{ backdropFilter: "none", WebkitBackdropFilter: "none", background: "linear-gradient(155deg, rgba(16, 14, 11, 0.96) 0%, rgba(10, 9, 8, 0.98) 60%, rgba(14, 12, 9, 0.97) 100%)" }}
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Ambient golden top glow */}
-            <div className="pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 w-80 h-80 bg-yellow/20 blur-[100px] rounded-full" />
-            <div className="pointer-events-none absolute -bottom-24 -right-24 w-60 h-60 bg-yellow/10 blur-[80px] rounded-full" />
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-56 bg-[radial-gradient(ellipse_at_top,rgba(255,186,36,0.14)_0%,rgba(255,186,36,0.04)_42%,transparent_72%)]" />
 
-            {/* Close Button */}
             <button
+              type="button"
               onClick={() => setSelectedMember(null)}
               aria-label="Close profile card"
-              className="absolute top-4 right-4 sm:top-5 sm:right-5 z-20 flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/70 text-white/70 backdrop-blur-sm transition-all duration-200 hover:border-yellow hover:text-yellow hover:scale-110 active:scale-95"
+              className="absolute top-4 right-4 sm:top-5 sm:right-5 z-20 flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/80 text-white/75 transition-all duration-200 hover:border-yellow hover:text-yellow hover:scale-105"
             >
               <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
               </svg>
             </button>
 
-            {/* Profile Content */}
             <div className="relative z-10 flex flex-col items-center text-center">
-              {/* Member Avatar */}
-              <div className="relative mb-4">
-                <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-full p-1 bg-gradient-to-tr from-yellow via-yellow/40 to-yellow/80 shadow-[0_0_35px_rgba(251,176,64,0.4)]">
-                  <Image
-                    width={128}
-                    height={128}
-                    className="w-full h-full rounded-full object-cover border-2 border-black"
+              <div className="relative mb-5">
+                <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-full p-1 bg-gradient-to-tr from-yellow via-yellow/40 to-yellow/80 shadow-[0_0_30px_rgba(251,176,64,0.35)]">
+                  <TeamAvatar
+                    key={selectedMember.id}
                     src={`/images/team/members/${selectedMember.image}`}
-                    alt={selectedMember.name}
+                    name={selectedMember.name}
+                    sizeClass="w-full h-full text-2xl border-2 border-black"
+                    eager
                   />
                 </div>
-                {/* Captain Star / Emblem Badge */}
-                {selectedMember.type === 'captain' && (
-                  <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full text-[9px] font-black uppercase tracking-[0.2em] metallic-yellow text-black border border-white/50 shadow-[0_0_15px_rgba(251,176,64,0.6)]">
+                {selectedMember.type === "captain" && (
+                  <div
+                    className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full text-[10.5px] font-bold tracking-[0.14em] leading-none metallic-yellow text-black border border-white/50 whitespace-nowrap"
+                    style={smallCapsStyle}
+                  >
                     Captain
                   </div>
                 )}
-                {selectedMember.type === 'member' && (
-                  <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-[0.18em] bg-black/80 border border-white/20 text-white/80 shadow-md">
+                {selectedMember.type === "member" && (
+                  <div
+                    className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full text-[10.5px] font-bold tracking-[0.14em] leading-none bg-black/90 border border-white/20 text-white/90 whitespace-nowrap"
+                    style={smallCapsStyle}
+                  >
                     Member
                   </div>
                 )}
-                {selectedMember.type === 'mentor' && (
-                  <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-[0.18em] metallic-silver text-black border border-white/40 shadow-md">
-                    C/O '{selectedMember.gradYear || '25'}
+                {selectedMember.type === "mentor" && (
+                  <div
+                    className="font-num absolute -bottom-1.5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full text-[10.5px] font-bold tracking-[0.10em] leading-none metallic-silver text-black border border-white/40 whitespace-nowrap"
+                    style={smallCapsStyle}
+                  >
+                    C/O &apos;{selectedMember.gradYear || "25"}
                   </div>
                 )}
               </div>
 
-              {/* Name */}
               <h3
                 id="member-modal-title"
-                className={`mt-2 font-names text-2xl sm:text-3xl font-bold lowercase tracking-wide ${
-                  selectedMember.type === 'captain'
-                    ? 'gold-shine drop-shadow-[0_0_12px_rgba(255,186,36,0.35)]'
-                    : 'text-white drop-shadow-[0_0_8px_rgba(255,255,255,0.2)]'
-                }`}
+                className={`mt-2 px-2 font-names text-2xl sm:text-3xl font-bold lowercase tracking-[0.04em] leading-[1.2] overflow-visible ${selectedMember.type === "captain" ? "" : "text-white"
+                  }`}
               >
-                {selectedMember.name}
+                {selectedMember.type === "captain" ? (
+                  <span className="gold-shine">{selectedMember.name}</span>
+                ) : (
+                  selectedMember.name
+                )}
               </h3>
 
-              {/* Subteams / Roles */}
               <div className="mt-3 flex flex-wrap justify-center items-center gap-1.5 max-w-md">
                 {selectedMember.role.map((role, idx) => {
                   const style = getRoleStyle(role);
                   return (
                     <div
                       key={idx}
-                      className={`inline-flex items-center justify-center h-[24px] rounded-full border ${style.bgClass} px-3.5`}
+                      className={`inline-flex items-center justify-center min-h-[24px] rounded-full border ${style.bgClass} px-3.5 py-[5px]`}
                     >
-                      <span className={`text-[10px] font-bold uppercase tracking-[0.15em] whitespace-nowrap ${style.textClass} mt-[1px]`}>
+                      <span
+                        className={`text-[11px] font-bold tracking-[0.10em] leading-none whitespace-nowrap ${style.textClass}`}
+                        style={smallCapsStyle}
+                      >
                         {role}
                       </span>
                     </div>
@@ -367,49 +500,52 @@ function Team() {
                 })}
               </div>
 
-              {/* Decorative Accent Divider */}
-              <div className="my-5 w-24 h-[1px] bg-gradient-to-r from-transparent via-yellow/50 to-transparent" />
+              <div className="divider-eased my-5 w-24 h-[1px]" />
 
-              {/* Personal Bio Card */}
-              <div className="relative w-full rounded-2xl border border-white/10 bg-black/60 p-5 sm:p-6 shadow-[inset_0_2px_12px_rgba(0,0,0,0.8)]">
-                <span className="block text-yellow/50 text-3xl font-serif leading-none select-none mb-1">
-                  “
-                </span>
-                <p className="text-gray-200 text-sm sm:text-base leading-relaxed italic font-light px-2 sm:px-4">
-                  {selectedMember.bio || (selectedMember.type === 'mentor' ? `Proud alumni contributing to FTC 772 Golden Dragons.` : `Member of FTC Team 772 Golden Dragons.`)}
+              <div className="relative w-full rounded-2xl border border-white/10 bg-[#0B0A08]/85 px-7 py-5 sm:px-10 sm:py-6 text-left">
+                <p className="hanging-quote text-gray-200 text-sm sm:text-base leading-relaxed italic font-normal">
+                  {selectedMember.bio ||
+                    (selectedMember.type === "mentor"
+                      ? "FTC 772 Golden Dragons alumnus."
+                      : "Member of FTC Team 772 Golden Dragons.")}
                 </p>
-                <span className="block text-yellow/50 text-3xl font-serif leading-none select-none mt-1 text-right">
-                  ”
-                </span>
               </div>
 
-              {/* Navigation Controls */}
-              <div className="mt-6 flex items-center justify-between w-full pt-4 border-t border-white/10">
+              <div className="mt-6 flex items-center justify-between gap-2 w-full pt-4 border-t border-white/10">
                 <button
+                  type="button"
                   onClick={handlePrevMember}
-                  className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-white/15 bg-white/5 text-xs text-gray-300 hover:border-yellow/70 hover:text-yellow hover:bg-yellow/10 transition-all duration-200 active:scale-95"
+                  className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-white/15 bg-white/5 text-[11px] font-semibold tracking-[0.12em] text-gray-200 whitespace-nowrap hover:border-yellow/70 hover:text-yellow hover:bg-yellow/10 transition-colors"
+                  style={smallCapsStyle}
                 >
-                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg className="w-3.5 h-3.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" />
                   </svg>
                   <span>Prev</span>
                 </button>
-                <span className="text-[11px] text-gray-400 font-mono uppercase tracking-widest">
+                <span
+                  className="font-num text-[11px] font-semibold text-white/65 tracking-[0.14em] whitespace-nowrap"
+                  style={smallCapsStyle}
+                >
                   {selectedIndex + 1} of {allInteractiveMembers.length}
                 </span>
                 <button
+                  type="button"
                   onClick={handleNextMember}
-                  className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-white/15 bg-white/5 text-xs text-gray-300 hover:border-yellow/70 hover:text-yellow hover:bg-yellow/10 transition-all duration-200 active:scale-95"
+                  className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-white/15 bg-white/5 text-[11px] font-semibold tracking-[0.12em] text-gray-200 whitespace-nowrap hover:border-yellow/70 hover:text-yellow hover:bg-yellow/10 transition-colors"
+                  style={smallCapsStyle}
                 >
                   <span>Next</span>
-                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg className="w-3.5 h-3.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
                   </svg>
                 </button>
               </div>
 
-              {/* Helper tip */}
-              <p className="mt-2 text-[10px] text-gray-500 tracking-wider">
+              <p
+                className="mt-3 text-[11px] font-medium text-white/55 tracking-[0.10em]"
+                style={smallCapsStyle}
+              >
                 Tip: Use ← → keys to browse, Esc to close
               </p>
             </div>
@@ -417,7 +553,7 @@ function Team() {
         </div>
       )}
     </>
-  )
+  );
 }
 
-export default Team
+export default Team;

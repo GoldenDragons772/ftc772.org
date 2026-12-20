@@ -11,17 +11,8 @@ const Header = () => {
     setNavbarOpen((prev) => !prev);
   };
 
-  const [scrolled, setScrolled] = useState(false);
   const [logoClicks, setLogoClicks] = useState(0);
   const [overdriveToast, setOverdriveToast] = useState(false);
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 40);
-    };
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
 
   const handleLogoClick = () => {
     setNavbarOpen(false);
@@ -72,25 +63,34 @@ const Header = () => {
 
     if (activeIndex !== -1 && navRefs.current[activeIndex]) {
       const el = navRefs.current[activeIndex]!;
-      setPillStyle({
-        left: el.offsetLeft,
-        top: el.offsetTop,
-        width: el.offsetWidth,
-        height: el.offsetHeight,
-        opacity: 1,
-      });
-    } else {
-      setPillStyle((p) => ({ ...p, opacity: 0 }));
+      if (el.offsetWidth > 0 && el.offsetHeight > 0) {
+        setPillStyle({
+          left: el.offsetLeft,
+          top: el.offsetTop,
+          width: el.offsetWidth,
+          height: el.offsetHeight,
+          opacity: 1,
+        });
+        return;
+      }
     }
+    setPillStyle((p) => ({ ...p, opacity: 0 }));
   }, [isItemActive]);
 
-  // Recalculate pill on pathname change, menu toggle, or resize
+  // Recalculate pill on pathname change, menu toggle, fonts ready, or resize
   useEffect(() => {
     updatePill();
-    const timeoutId = setTimeout(updatePill, 100);
-    window.addEventListener("resize", updatePill);
+    const rafId = requestAnimationFrame(updatePill);
+    const timeoutId = setTimeout(updatePill, 120);
+    window.addEventListener("resize", updatePill, { passive: true });
 
-    // Re-measure nav pill accurately when switching tabs or windows
+    let cancelled = false;
+    if (typeof document !== "undefined" && document.fonts?.ready) {
+      document.fonts.ready.then(() => {
+        if (!cancelled) updatePill();
+      });
+    }
+
     const handleVisibility = () => {
       if (document.visibilityState === "visible") {
         requestAnimationFrame(updatePill);
@@ -106,6 +106,8 @@ const Header = () => {
     window.addEventListener("focus", handleFocus);
 
     return () => {
+      cancelled = true;
+      cancelAnimationFrame(rafId);
       clearTimeout(timeoutId);
       window.removeEventListener("resize", updatePill);
       document.removeEventListener("visibilitychange", handleVisibility);
@@ -163,15 +165,14 @@ const Header = () => {
 
       <header className="pointer-events-none fixed left-0 top-0 z-[9999] w-full px-3 sm:px-6 pt-2.5">
         {overdriveToast && (
-          <div className="pointer-events-auto fixed top-20 left-1/2 -translate-x-1/2 z-[100000] glass-panel-strong rounded-full px-5 py-2 text-xs font-semibold tracking-wider text-[#FFBA24] animate-pop-in">
-            🐉 772 Dragon Overdrive Activated — Built with pride in Hartsville, SC
+          <div className="pointer-events-auto fixed top-20 left-1/2 -translate-x-1/2 z-[100000] glass-panel-strong max-w-[calc(100vw-2rem)] rounded-full px-5 py-2 text-center text-xs font-semibold tracking-[0.08em] text-[#FFBA24] animate-pop-in">
+            🐉 <span className="font-num">772</span>{" "}
+            <span style={{ fontVariantCaps: "all-small-caps" }}>
+              Dragon Overdrive Activated — Built with pride in Hartsville, SC
+            </span>
           </div>
         )}
-        <div
-          className={`pointer-events-auto glass-pill mx-auto max-w-[1160px] rounded-full px-3.5 sm:px-5 transition-all duration-500 ${
-            scrolled ? "py-1" : "py-1.5"
-          }`}
-        >
+        <div className="pointer-events-auto glass-nav mx-auto max-w-[1160px] rounded-full px-3.5 sm:px-5 py-1.5 transition-colors duration-300">
           <div className="relative flex items-center justify-between gap-2">
             {/* Logo */}
             <div className="w-auto flex-shrink-0 pl-1 xl:mr-2">
@@ -186,7 +187,9 @@ const Header = () => {
                   alt="Golden Dragons logo"
                   height={36}
                   width={36}
-                  className="block h-8 sm:h-9 w-auto transition-all duration-300"
+                  priority
+                  loading="eager"
+                  className="block h-8 sm:h-9 w-auto"
                   suppressHydrationWarning
                 />
               </Link>
@@ -200,7 +203,7 @@ const Header = () => {
                     id="navbarToggler"
                     aria-label="Toggle navigation menu"
                     aria-expanded={navbarOpen}
-                    className="absolute right-2 top-1/2 block translate-y-[-50%] rounded-xl px-3 py-[6px] lg:hidden z-50 focus:outline-none focus:ring-2 focus:ring-[#FFBA24]"
+                    className="absolute right-2 top-1/2 block translate-y-[-50%] rounded-xl px-3 py-[6px] lg:hidden z-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFBA24]"
                   >
                     <span
                       className={`relative my-1.5 block h-0.5 w-[24px] bg-white transition-all duration-300 ${navbarOpen ? "top-[7px] rotate-45" : ""
@@ -216,18 +219,17 @@ const Header = () => {
                     />
                   </button>
 
-                  {/* Navigation — seamless inside outer pill on desktop, glass drawer on mobile */}
+                  {/* Navigation — seamless inside outer pill on desktop, shelf-opening glass drawer on mobile */}
                   <nav
                     id="navbarCollapse"
-                    className={`navbar mobile-nav-glass absolute right-0 z-40 mt-3 w-[260px] rounded-[24px] px-6 py-4 duration-300 lg:visible lg:static lg:mt-0 lg:w-auto lg:rounded-none lg:border-none lg:bg-transparent lg:p-0 lg:opacity-100 lg:shadow-none ${navbarOpen
-                      ? "visibility top-full opacity-100"
-                      : "invisible top-[120%] opacity-0"
-                      }`}
+                    data-open={navbarOpen ? "true" : "false"}
+                    className="navbar mobile-nav-glass mobile-shelf-drawer absolute right-0 top-full z-40 mt-3 w-[260px] max-w-[calc(100vw-2rem)] rounded-[24px] px-6 py-4 lg:!visible lg:static lg:mt-0 lg:w-auto lg:max-w-none lg:!transform-none lg:!rounded-none lg:!border-0 lg:!bg-transparent lg:p-0 lg:!opacity-100 lg:!shadow-none lg:!pointer-events-auto lg:![backdrop-filter:none] lg:![-webkit-backdrop-filter:none]"
                   >
-                    <ul className="relative block lg:flex lg:space-x-2 xl:space-x-4 lg:h-[40px] lg:items-center z-10">
-                      {/* Active Pill (Desktop) */}
+                    <ul className="relative isolate block lg:flex lg:space-x-1 xl:space-x-3 lg:h-[40px] lg:items-center z-10">
+                      {/* Active Pill (Desktop) — z-0 inside isolated ul so it is always visible above nav bg */}
                       <div
-                        className="hidden lg:block absolute rounded-full transition-all duration-300 ease-out -z-10"
+                        aria-hidden="true"
+                        className="hidden lg:block absolute rounded-full transition-[left,top,width,height,opacity] duration-300 ease-out z-0 pointer-events-none"
                         style={{
                           left: `${pillStyle.left}px`,
                           width: `${pillStyle.width}px`,
@@ -246,7 +248,7 @@ const Header = () => {
                         return (
                           <li
                             key={index}
-                            className="group relative"
+                            className="group relative z-10"
                             ref={(el) => {
                               navRefs.current[index] = el;
                             }}
@@ -255,9 +257,21 @@ const Header = () => {
                               <Link
                                 href={menuItem.path}
                                 onClick={() => setNavbarOpen(false)}
-                                className={`flex items-center justify-center py-1.5 text-[11px] uppercase tracking-[0.14em] whitespace-nowrap transition-all duration-300 lg:mr-0 lg:inline-flex lg:px-3 xl:px-3.5 lg:py-1.5 rounded-full ${active
-                                  ? "text-[#080808] font-bold lg:bg-transparent bg-[#FFBA24] lg:shadow-none shadow-[0_0_20px_rgba(255,186,36,0.4)]"
-                                  : "text-white/85 font-medium hover:text-[#FFBA24]"
+                                aria-current={active ? "page" : undefined}
+                                style={{
+                                  fontVariantCaps: "all-small-caps",
+                                  ...(active && pillStyle.opacity === 0
+                                    ? {
+                                        background:
+                                          "var(--header-active-bg, linear-gradient(135deg, #FFBA24 0%, #FFD876 100%))",
+                                        boxShadow:
+                                          "var(--header-active-shadow, 0 4px 16px rgba(255, 186, 36, 0.38))",
+                                      }
+                                    : {}),
+                                }}
+                                className={`flex items-center justify-center py-1.5 text-[13px] tracking-[0.12em] whitespace-nowrap transition-all duration-200 lg:mr-0 lg:inline-flex lg:px-2.5 xl:px-3.5 lg:py-1.5 rounded-full ${active
+                                  ? "text-[#080808] font-bold bg-[#FFBA24] lg:bg-transparent shadow-[0_0_20px_rgba(255,186,36,0.4)] lg:shadow-none"
+                                  : "text-white/90 font-medium hover:text-[#FFBA24]"
                                   }`}
                               >
                                 {menuItem.title === "Home" ? (
@@ -273,7 +287,8 @@ const Header = () => {
                               <>
                                 <p
                                   onClick={() => handleSubmenu(index)}
-                                  className={`flex cursor-pointer items-center justify-between py-2 text-[11px] uppercase tracking-[0.14em] font-medium whitespace-nowrap transition-all duration-300 group-hover:text-[#FFBA24] lg:mr-0 lg:inline-flex lg:px-4 xl:px-5 lg:py-2 rounded-full ${active
+                                  style={{ fontVariantCaps: "all-small-caps" }}
+                                  className={`flex cursor-pointer items-center justify-between py-1.5 text-[13px] tracking-[0.12em] font-medium whitespace-nowrap transition-all duration-300 group-hover:text-[#FFBA24] lg:mr-0 lg:inline-flex lg:px-3 xl:px-4 lg:py-1.5 rounded-full ${active
                                     ? "text-[#080808] font-bold lg:bg-transparent bg-[#FFBA24] lg:shadow-none shadow-[0_0_20px_rgba(255,186,36,0.4)]"
                                     : "text-white/85"
                                     }`}
@@ -291,33 +306,39 @@ const Header = () => {
                                   </span>
                                 </p>
                                 <div
-                                  className={`submenu mobile-nav-glass relative left-0 top-full rounded-[20px] transition-[top] duration-300 group-hover:opacity-100 lg:invisible lg:absolute lg:top-[110%] lg:block lg:w-[240px] lg:p-4 lg:opacity-0 lg:group-hover:visible lg:group-hover:top-full ${openIndex === index ? "block" : "hidden"
-                                    }`}
+                                  data-open={openIndex === index ? "true" : "false"}
+                                  className="submenu submenu-shelf shelf-collapse mobile-nav-glass relative left-0 top-full rounded-[20px] lg:absolute lg:block lg:w-[240px] lg:p-4"
                                 >
-                                  {menuItem.submenu!.map((submenuItem, subIndex) => (
-                                    <Link
-                                      href={submenuItem.path}
-                                      key={subIndex}
-                                      onClick={() => setNavbarOpen(false)}
-                                      className={`block rounded-xl py-2.5 text-xs uppercase tracking-[0.12em] transition-all duration-300 lg:px-3 ${isItemActive(submenuItem.path)
-                                        ? "text-[#080808] font-bold bg-[#FFBA24] shadow-[0_0_15px_rgba(255,186,36,0.3)]"
-                                        : "text-white/60 font-medium hover:text-[#FFBA24] hover:bg-white/5"
-                                        }`}
-                                    >
-                                      {submenuItem.title}
-                                    </Link>
-                                  ))}
+                                  <div className="shelf-collapse-inner lg:overflow-visible">
+                                    <div className="shelf-collapse-content lg:transform-none">
+                                      {menuItem.submenu!.map((submenuItem, subIndex) => (
+                                        <Link
+                                          href={submenuItem.path}
+                                          key={subIndex}
+                                          onClick={() => setNavbarOpen(false)}
+                                          style={{ fontVariantCaps: "all-small-caps" }}
+                                          className={`block rounded-xl py-2.5 text-[13px] tracking-[0.1em] transition-all duration-300 lg:px-3 ${isItemActive(submenuItem.path)
+                                            ? "text-[#080808] font-bold bg-[#FFBA24] shadow-[0_0_15px_rgba(255,186,36,0.3)]"
+                                            : "text-white/60 font-medium hover:text-[#FFBA24] hover:bg-white/5"
+                                            }`}
+                                        >
+                                          {submenuItem.title}
+                                        </Link>
+                                      ))}
+                                    </div>
+                                  </div>
                                 </div>
                               </>
                             )}
                           </li>
                         );
                       })}
-                      <li className="mt-3 border-t border-white/10 pt-3 lg:hidden">
+                      <li className="mt-3 border-t border-white/10 pt-3 md:hidden">
                         <Link
                           href="/contact/"
                           onClick={() => setNavbarOpen(false)}
-                          className={`flex items-center justify-center py-2 text-[11px] uppercase tracking-[0.14em] rounded-full transition-all duration-300 ${
+                          style={{ fontVariantCaps: "all-small-caps" }}
+                          className={`flex items-center justify-center py-2 text-[13px] tracking-[0.12em] whitespace-nowrap rounded-full transition-all duration-300 ${
                             isItemActive("/contact/")
                               ? "text-[#080808] font-bold bg-[#FFBA24]"
                               : "text-[#FFD876] font-semibold hover:bg-white/10"
@@ -333,7 +354,13 @@ const Header = () => {
                   <Link
                     href="/contact/"
                     onClick={() => setNavbarOpen(false)}
-                    className="hidden md:inline-flex items-center rounded-full border border-[#FFBA24]/40 bg-[#FFBA24]/10 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#FFD876] transition-all duration-300 hover:bg-[#FFBA24] hover:text-[#080808]"
+                    aria-current={isItemActive("/contact/") ? "page" : undefined}
+                    style={{ fontVariantCaps: "all-small-caps" }}
+                    className={`hidden md:inline-flex items-center whitespace-nowrap flex-shrink-0 rounded-full border px-3.5 py-1.5 text-[13px] font-semibold tracking-[0.12em] transition-all duration-200 ${
+                      isItemActive("/contact/")
+                        ? "border-[#FFBA24] bg-[#FFBA24] text-[#080808] font-bold shadow-[0_4px_16px_rgba(255,186,36,0.4)]"
+                        : "border-[#FFBA24]/40 bg-[#FFBA24]/10 text-[#FFD876] hover:bg-[#FFBA24] hover:text-[#080808]"
+                    }`}
                   >
                     Contact us
                   </Link>

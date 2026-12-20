@@ -2,43 +2,15 @@
 
 import { useState } from "react";
 import AnimatedStat from "@/components/Common/AnimatedStat";
-
-interface TeamItem {
-  number: string;
-  name: string;
-  location: string;
-  isInternational: boolean;
-}
-
-const usTeams: TeamItem[] = [
-  { number: "11444", name: "Garnet Squadron", location: "SC", isInternational: false },
-  { number: "30380", name: "BitFlip", location: "SC", isInternational: false },
-  { number: "5064", name: "Aperture Science", location: "NC", isInternational: false },
-  { number: "7149", name: "ENFORCERS", location: "NJ", isInternational: false },
-  { number: "6168", name: "Maniacal Mechanics", location: "SC", isInternational: false },
-  { number: "30355", name: "Black Box", location: "WA", isInternational: false },
-  { number: "24769", name: "TalonSkies", location: "SC", isInternational: false },
-  { number: "16010", name: "Astra Machina", location: "NE", isInternational: false },
-  { number: "22437", name: "Demon Dogs", location: "NY", isInternational: false },
-  { number: "25576", name: "Voyager X", location: "TX", isInternational: false },
-  { number: "365", name: "MOE", location: "DE", isInternational: false },
-];
-
-const internationalTeams: TeamItem[] = [
-  { number: "20265", name: "Heart of RoBots", location: "Bucharest, Romania", isInternational: true },
-  { number: "19500", name: "RoBEARtics", location: "Alberta, Canada", isInternational: true },
-  { number: "26075", name: "Vampire Robotics", location: "Romania / Global", isInternational: true },
-  { number: "19098", name: "Eastern Foxes", location: "Romania", isInternational: true },
-  { number: "25538", name: "ARRA", location: "Romania", isInternational: true },
-  { number: "28490", name: "ThunderBolts", location: "Athens, Greece", isInternational: true },
-  { number: "33444", name: "ULYDALA", location: "Almaty, Kazakhstan", isInternational: true },
-  { number: "26587", name: "Triple Six", location: "England, UK", isInternational: true },
-  { number: "25416", name: "Software Therapy", location: "Dublin, Ireland", isInternational: true },
-  { number: "19066", name: "AICitizens", location: "Focșani, Romania", isInternational: true },
-];
-
-const allTeams = [...usTeams, ...internationalTeams];
-
+import {
+  AllianceTeam,
+  US_ALLIANCE_TEAMS,
+  INTERNATIONAL_ALLIANCE_TEAMS,
+  NETWORK_TEAM_COUNT,
+  NETWORK_US_STATES_COUNT,
+  NETWORK_COUNTRY_COUNT,
+  NETWORK_INTL_COUNTRY_COUNT,
+} from "@/data/network";
 import {
   WORLD_COUNTRY_PATHS,
   MAP_PIN_COORDS,
@@ -48,33 +20,29 @@ import {
 } from "./worldMapData";
 
 interface CountryPin extends MapPinCoord {
-  teams: TeamItem[];
+  teams: AllianceTeam[];
 }
 
 const countryPins: CountryPin[] = MAP_PIN_COORDS.map((pin) => {
-  let teams: TeamItem[] = [];
-  if (pin.id === "usa") teams = usTeams;
+  let teams: AllianceTeam[] = [];
+  if (pin.id === "usa") teams = US_ALLIANCE_TEAMS;
   else if (pin.id === "canada")
-    teams = [{ number: "19500", name: "RoBEARtics", location: "Alberta, Canada", isInternational: true }];
+    teams = INTERNATIONAL_ALLIANCE_TEAMS.filter((t) => t.location.includes("Canada"));
   else if (pin.id === "ireland")
-    teams = [{ number: "25416", name: "Software Therapy", location: "Dublin, Ireland", isInternational: true }];
+    teams = INTERNATIONAL_ALLIANCE_TEAMS.filter((t) => t.location.includes("Ireland"));
   else if (pin.id === "uk")
-    teams = [{ number: "26587", name: "Triple Six", location: "England, UK", isInternational: true }];
+    teams = INTERNATIONAL_ALLIANCE_TEAMS.filter((t) => t.location.includes("UK"));
   else if (pin.id === "romania")
-    teams = [
-      { number: "20265", name: "Heart of RoBots", location: "Bucharest, Romania", isInternational: true },
-      { number: "19098", name: "Eastern Foxes", location: "Romania", isInternational: true },
-      { number: "25538", name: "ARRA", location: "Romania", isInternational: true },
-      { number: "19066", name: "AICitizens", location: "Focșani, Romania", isInternational: true },
-      { number: "26075", name: "Vampire Robotics", location: "Romania / Global", isInternational: true },
-    ];
+    teams = INTERNATIONAL_ALLIANCE_TEAMS.filter((t) => t.location.includes("Romania"));
   else if (pin.id === "greece")
-    teams = [{ number: "28490", name: "ThunderBolts", location: "Athens, Greece", isInternational: true }];
+    teams = INTERNATIONAL_ALLIANCE_TEAMS.filter((t) => t.location.includes("Greece"));
   else if (pin.id === "kazakhstan")
-    teams = [{ number: "33444", name: "ULYDALA", location: "Almaty, Kazakhstan", isInternational: true }];
+    teams = INTERNATIONAL_ALLIANCE_TEAMS.filter((t) => t.location.includes("Kazakhstan"));
 
   return {
     ...pin,
+    count: teams.length,
+    label: `${pin.id === "usa" ? "USA" : pin.id === "uk" ? "UK" : pin.name} · ${teams.length}`,
     teams,
   };
 });
@@ -90,47 +58,56 @@ export default function TeamsNetwork() {
       <div className="container relative z-10">
         {/* Section Header */}
         <div className="mb-8 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
-          <div className="glass-panel max-w-2xl rounded-[28px] px-6 py-5 sm:px-8 sm:py-6">
-            <div className="mb-3 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.25em] text-[#FFBA24]">
-              <span className="h-2 w-2 rounded-full bg-[#FFBA24] animate-pulse" />
-              <span>04</span>
-              <span>Connected Alliances</span>
+          <div className="max-w-2xl">
+            <div
+              className="mb-3 flex items-center gap-3 text-[13px] font-semibold tracking-[0.16em] text-[#FFBA24]"
+              style={{ fontVariantCaps: "all-small-caps" }}
+            >
+              <span className="h-2 w-2 rounded-full bg-[#FFBA24] flex-shrink-0" aria-hidden="true" />
+              <span className="font-num">04</span> <span>Connected Alliances</span>
             </div>
             <h2
-              className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl lowercase tracking-[0.06em] text-white"
+              className="text-[clamp(1.75rem,7.8vw,3rem)] sm:text-4xl md:text-5xl lg:text-6xl lowercase leading-[1.05] tracking-[0.06em] text-white overflow-visible pr-2"
               style={{ fontFamily: '"Supercharge Expand", sans-serif' }}
             >
               Our Robotics <span className="text-[#FFBA24]">Network</span>
             </h2>
-            <p className="mt-3 max-w-xl text-base text-white/70">
-              FTC 772 proudly collaborates, scrimmages, and trades scouting data with 21 elite
-              teams across 8 US states and 6 countries.
+            <p className="mt-3 max-w-xl text-sm sm:text-base leading-relaxed text-white/70">
+              We trade scouting notes, scrimmage, and share CAD with {NETWORK_TEAM_COUNT} FTC teams
+              across {NETWORK_US_STATES_COUNT} US states and {NETWORK_COUNTRY_COUNT} countries
+              ({NETWORK_INTL_COUNTRY_COUNT} outside the US).
             </p>
           </div>
 
           {/* View Switcher: Map View & Directory View */}
-          <div className="glass-pill flex items-center gap-2 rounded-full p-1">
+          <div className="glass-pill flex items-center gap-2 rounded-full p-1 self-start md:self-auto flex-shrink-0">
             <button
+              type="button"
               onClick={() => setViewMode("map")}
-              className={`flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold tracking-wider uppercase transition-all duration-300 ${viewMode === "map"
-                ? "bg-[#FFBA24] text-black shadow-lg shadow-[#FFBA24]/30"
-                : "text-white/60 hover:text-white"
-                }`}
+              style={{ fontVariantCaps: "all-small-caps" }}
+              className={`flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-[13px] font-semibold tracking-[0.1em] transition-all duration-200 ${
+                viewMode === "map"
+                  ? "bg-[#FFBA24] text-black shadow-lg shadow-[#FFBA24]/30"
+                  : "text-white/70 hover:text-white"
+              }`}
             >
-              <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <svg className="w-3.5 h-3.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <circle cx="12" cy="12" r="10" />
                 <path d="M12 2a14.5 14.5 0 0 0 0 20M12 2a14.5 14.5 0 0 1 0 20M2 12h20" />
               </svg>
               <span>Map View</span>
             </button>
             <button
+              type="button"
               onClick={() => setViewMode("directory")}
-              className={`flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold tracking-wider uppercase transition-all duration-300 ${viewMode === "directory"
-                ? "bg-white text-black shadow-lg shadow-white/30"
-                : "text-white/60 hover:text-white"
-                }`}
+              style={{ fontVariantCaps: "all-small-caps" }}
+              className={`flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-[13px] font-semibold tracking-[0.1em] transition-all duration-200 ${
+                viewMode === "directory"
+                  ? "bg-white text-black shadow-lg shadow-white/25"
+                  : "text-white/70 hover:text-white"
+              }`}
             >
-              <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <svg className="w-3.5 h-3.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <line x1="8" y1="6" x2="21" y2="6" />
                 <line x1="8" y1="12" x2="21" y2="12" />
                 <line x1="8" y1="18" x2="21" y2="18" />
@@ -144,78 +121,74 @@ export default function TeamsNetwork() {
         </div>
 
         {/* Main Network Display Card */}
-        <div className="glass-panel-strong relative overflow-hidden rounded-[32px] p-6 sm:p-8 md:p-10">
-          {/* Ambient wireframe accent in background */}
-          <div className="pointer-events-none absolute -right-20 -top-20 h-96 w-96 rounded-full bg-[#FFBA24]/5 blur-3xl" />
-          <div className="pointer-events-none absolute -left-20 -bottom-20 h-96 w-96 rounded-full bg-cyan-500/5 blur-3xl" />
-
-          {/* Banner Title Inside Frame */}
-          <div className="mb-6 border-b border-white/10 pb-5 flex flex-wrap items-center justify-between gap-4">
-            <div
-              className="text-2xl sm:text-3xl md:text-4xl lowercase tracking-wider text-white"
-              style={{ fontFamily: '"Supercharge Straight Expand", sans-serif' }}
+        <div className="glass-panel-strong relative overflow-hidden rounded-[32px] p-4 sm:p-8 md:p-10">
+          {/* Compact Legend Bar (duplicate heading removed) */}
+          <div className="mb-5 border-b border-white/10 pb-4 flex flex-wrap items-center justify-between gap-3">
+            <span
+              className="text-[12.5px] font-semibold tracking-[0.12em] text-white/60"
+              style={{ fontVariantCaps: "all-small-caps" }}
             >
-              our robotics network
-            </div>
-            <div className="flex items-center gap-4 text-xs tracking-widest text-white/50">
-              <span className="flex items-center gap-1.5">
+              Select a country pin or switch to directory
+            </span>
+            <div
+              className="flex flex-wrap items-center gap-4 text-[12px] font-medium tracking-[0.08em] text-white/65"
+              style={{ fontVariantCaps: "all-small-caps" }}
+            >
+              <span className="flex items-center gap-1.5 whitespace-nowrap">
                 <span className="h-2 w-2 rounded-full bg-white shadow-[0_0_8px_#FFFFFF]" /> US Base
               </span>
-              <span className="flex items-center gap-1.5">
+              <span className="flex items-center gap-1.5 whitespace-nowrap">
                 <span className="h-2 w-2 rounded-full bg-[#FFBA24] shadow-[0_0_8px_#FFBA24]" /> International Partner
               </span>
             </div>
           </div>
 
-          {/* ═════════════════════════════════════════════════════════════════ */}
-          {/* 1. GRAPHICAL MAP VIEW (White Outline with Glowing Gold Pins)    */}
-          {/* ═════════════════════════════════════════════════════════════════ */}
+          {/* 1. GRAPHICAL MAP VIEW (Vector SVG + Docked Roster Panel Below — Zero Map Clipping!) */}
           {viewMode === "map" && (
-            <div className="space-y-6 animate-fadeIn">
-              {/* Country Selection Chips */}
-              <div className="flex flex-wrap items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/40 mr-1 flex-shrink-0">
-                  Select Country:
-                </span>
+            <div className="space-y-5">
+              {/* Balanced Country Filter Chips */}
+              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-1.5">
                 {countryPins.map((cp) => (
                   <button
                     key={cp.id}
+                    type="button"
                     onClick={() => setSelectedCountryId(cp.id)}
-                    className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold tracking-wider transition-all duration-200 ${selectedCountryId === cp.id
-                      ? "border border-[#FFBA24] bg-[#FFBA24]/20 text-[#FFD876] shadow-sm shadow-[#FFBA24]/20"
-                      : "border border-white/10 bg-white/5 text-white/60 hover:border-white/25 hover:text-white"
-                      }`}
+                    style={{ fontVariantCaps: "all-small-caps" }}
+                    className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-semibold tracking-[0.06em] transition-all duration-200 whitespace-nowrap ${
+                      selectedCountryId === cp.id
+                        ? "border border-[#FFBA24] bg-[#FFBA24]/20 text-[#FFD876]"
+                        : "border border-white/10 bg-white/5 text-white/70 hover:border-white/25 hover:text-white"
+                    }`}
                   >
-                    <span>{cp.flag}</span>
-                    <span>{cp.name}</span>
-                    <span className="rounded-full bg-black/40 px-1.5 py-0.2 text-[10px] text-white/70">
+                    <span aria-hidden="true">{cp.flag}</span>
+                    <span>{cp.id === "uk" ? "UK" : cp.name}</span>
+                    <span className="font-num rounded-full bg-black/40 px-1.5 text-[11px] font-semibold text-white/85">
                       {cp.count}
                     </span>
                   </button>
                 ))}
               </div>
 
-              {/* Graphic World Map Frame (Crisp Vector SVG) */}
-              <div className="relative w-full aspect-[1000/500] min-h-[340px] sm:min-h-[440px] rounded-2xl overflow-hidden border border-white/10 bg-[#08090d] shadow-2xl">
+              {/* Graphic World Map Frame (Full unobstructed view — no floating popup covering Asia/Australia!) */}
+              <div className="relative w-full aspect-[1000/500] min-h-[260px] sm:min-h-[380px] rounded-2xl overflow-hidden border border-white/10 bg-[#08090d] shadow-2xl">
                 <svg
                   viewBox={MAP_VIEWBOX}
                   className="w-full h-full select-none"
                   preserveAspectRatio="xMidYMid meet"
+                  role="img"
+                  aria-label="World map of FTC 772 connected alliance teams"
                 >
                   <defs>
-                    {/* Telemetry Arc Gradient */}
                     <linearGradient id="vectorTelemetryGrad" x1="0%" y1="0%" x2="100%" y2="0%">
                       <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.9" />
                       <stop offset="30%" stopColor="#FFBA24" stopOpacity="0.85" />
                       <stop offset="100%" stopColor="#FFBA24" stopOpacity="0.35" />
                     </linearGradient>
 
-                    {/* Grid Pattern */}
                     <pattern id="vectorGridPattern" width="40" height="40" patternUnits="userSpaceOnUse">
                       <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(255, 255, 255, 0.04)" strokeWidth="1" />
                     </pattern>
 
-                    {/* Ambient Glows */}
                     <radialGradient id="hqRadialGlow" cx="29%" cy="36%" r="22%">
                       <stop offset="0%" stopColor="#FFBA24" stopOpacity="0.14" />
                       <stop offset="100%" stopColor="#FFBA24" stopOpacity="0" />
@@ -224,15 +197,8 @@ export default function TeamsNetwork() {
                       <stop offset="0%" stopColor="#FFBA24" stopOpacity="0.12" />
                       <stop offset="100%" stopColor="#FFBA24" stopOpacity="0" />
                     </radialGradient>
-
-                    {/* Golden Glow Filter */}
-                    <filter id="goldGlow" x="-20%" y="-20%" width="140%" height="140%">
-                      <feGaussianBlur stdDeviation="3" result="blur" />
-                      <feComposite in="SourceGraphic" in2="blur" operator="over" />
-                    </filter>
                   </defs>
 
-                  {/* Ambient Grid & Glow Backdrops */}
                   <rect width="100%" height="100%" fill="url(#vectorGridPattern)" />
                   <rect width="100%" height="100%" fill="url(#hqRadialGlow)" />
                   <rect width="100%" height="100%" fill="url(#euRadialGlow)" />
@@ -250,17 +216,16 @@ export default function TeamsNetwork() {
                             id={`vector-country-${country.partnerId}`}
                             d={country.d}
                             onClick={() => setSelectedCountryId(country.partnerId!)}
-                            className="cursor-pointer transition-all duration-300"
+                            className="cursor-pointer transition-colors duration-200"
                             fill={
                               isSelected
-                                ? "rgba(255, 186, 36, 0.38)"
+                                ? "rgba(255, 186, 36, 0.36)"
                                 : "rgba(255, 186, 36, 0.12)"
                             }
                             stroke={isSelected ? "#FFD876" : "#FFBA24"}
-                            strokeWidth={isSelected ? 2.2 : 1.1}
-                            filter={isSelected ? "url(#goldGlow)" : undefined}
+                            strokeWidth={isSelected ? 2.0 : 1.0}
                           >
-                            <title suppressHydrationWarning>{`${country.name} (${countryPins.find((p) => p.id === country.partnerId)?.count ?? 0} Teams)`}</title>
+                            <title>{`${country.name} (${countryPins.find((p) => p.id === country.partnerId)?.count ?? 0} Teams)`}</title>
                           </path>
                         );
                       }
@@ -269,85 +234,85 @@ export default function TeamsNetwork() {
                         <path
                           key={country.id}
                           d={country.d}
-                          className="transition-colors duration-200"
                           fill="rgba(255, 255, 255, 0.025)"
-                          stroke="rgba(255, 255, 255, 0.18)"
+                          stroke="rgba(255, 255, 255, 0.16)"
                           strokeWidth={0.65}
                         />
                       );
                     })}
                   </g>
 
-                  {/* Telemetry Alliance Arcs */}
+                  {/* Telemetry Alliance Arcs (lightweight stroke glow instead of expensive feGaussianBlur) */}
                   <g className="arcs-layer">
                     {countryPins
                       .filter((c) => c.arcPath)
                       .map((c) => {
                         const isSelected = selectedCountryId === c.id;
                         return (
-                          <path
-                            key={`vector-arc-${c.id}`}
-                            d={c.arcPath!}
-                            fill="none"
-                            stroke="url(#vectorTelemetryGrad)"
-                            strokeWidth={isSelected ? 2.4 : 1.3}
-                            strokeDasharray={isSelected ? "6 3" : "4 4"}
-                            strokeOpacity={isSelected ? 0.95 : 0.45}
-                            filter={isSelected ? "url(#goldGlow)" : undefined}
-                            className="transition-all duration-300"
-                          />
+                          <g key={`vector-arc-${c.id}`}>
+                            {isSelected && (
+                              <path
+                                d={c.arcPath!}
+                                fill="none"
+                                stroke="#FFBA24"
+                                strokeWidth={5}
+                                strokeOpacity={0.22}
+                              />
+                            )}
+                            <path
+                              d={c.arcPath!}
+                              fill="none"
+                              stroke="url(#vectorTelemetryGrad)"
+                              strokeWidth={isSelected ? 2.2 : 1.2}
+                              strokeDasharray={isSelected ? "6 3" : "4 4"}
+                              strokeOpacity={isSelected ? 0.95 : 0.45}
+                            />
+                          </g>
                         );
                       })}
                   </g>
 
-                  {/* White Sub-Dots Layer for Countries with Multiple Connected Teams */}
+                  {/* Sub-Dots Layer */}
                   <g className="subdots-layer">
                     {COUNTRY_SUB_DOTS.map((dot) => {
                       const isCountrySelected = selectedCountryId === dot.countryId;
                       return (
                         <g
                           key={`subdot-${dot.countryId}-${dot.number}`}
-                          className="group/subdot cursor-pointer transition-transform duration-200"
+                          className="cursor-pointer"
                           transform={`translate(${dot.x}, ${dot.y})`}
                           onClick={(e) => {
                             e.stopPropagation();
                             setSelectedCountryId(dot.countryId);
                           }}
                         >
-                          {/* Ambient soft white halo */}
                           <circle
-                            r={isCountrySelected ? 5.0 : 3.8}
+                            r={isCountrySelected ? 4.4 : 3.2}
                             fill="none"
                             stroke="#FFFFFF"
-                            strokeWidth={0.9}
-                            className={`animate-pulse ${isCountrySelected ? "opacity-70" : "opacity-35"}`}
-                            style={{ animationDuration: "2.4s" }}
+                            strokeWidth={0.8}
+                            opacity={isCountrySelected ? 0.55 : 0.25}
                           />
-
-                          {/* Crisp White Sub-Dot */}
                           <circle
-                            r={isCountrySelected ? 2.8 : 2.2}
+                            r={isCountrySelected ? 2.6 : 2.0}
                             fill="#FFFFFF"
                             stroke="rgba(0, 0, 0, 0.85)"
-                            strokeWidth={0.9}
-                            className="transition-all duration-200 group-hover/subdot:scale-150"
-                            filter="drop-shadow(0 0 3px rgba(255, 255, 255, 1))"
+                            strokeWidth={0.8}
                           />
-
-                          {/* Hover tooltip */}
                           <title>{`${dot.number} · ${dot.name} (${dot.location})`}</title>
                         </g>
                       );
                     })}
                   </g>
 
-                  {/* Glowing Pin Beacons & Interactive Markers */}
+                  {/* Pins & Non-Overlapping Labels with Subtle Leader Lines */}
                   <g className="pins-layer">
                     {countryPins.map((cp) => {
                       const isSelected = selectedCountryId === cp.id;
                       const isHQ = cp.id === "usa";
-                      const isTop = cp.badgePosition === "top";
-                      const badgeY = isTop ? -20 : 20;
+                      const ox = cp.labelOffsetX ?? 0;
+                      const oy = cp.labelOffsetY ?? (cp.badgePosition === "top" ? -24 : 26);
+                      const pillWidth = Math.max(76, Math.round(cp.label.length * 6.8 + 20));
 
                       return (
                         <g
@@ -356,157 +321,148 @@ export default function TeamsNetwork() {
                           transform={`translate(${cp.x}, ${cp.y})`}
                           className="cursor-pointer group/pin"
                         >
-                          {/* Expanding Ambient Radar Pulse */}
-                          <circle
-                            r={isHQ ? 8 : 6}
-                            fill="none"
-                            stroke={isHQ ? "#FFFFFF" : "#FFBA24"}
-                            strokeWidth={1.6}
-                            className={`animate-ping ${isHQ ? "opacity-70" : "opacity-50"}`}
-                            style={{ animationDuration: isHQ ? "2.2s" : "3.0s" }}
+                          {/* Subtle leader line to offset badge */}
+                          <line
+                            x1={0}
+                            y1={0}
+                            x2={ox}
+                            y2={oy}
+                            stroke={isSelected ? "#FFD876" : "rgba(255,255,255,0.28)"}
+                            strokeWidth={isSelected ? 1.1 : 0.7}
                           />
 
-                          {isSelected && (
-                            <circle
-                              r={isHQ ? 12 : 10}
-                              fill="none"
-                              stroke="#FFBA24"
-                              strokeWidth={1.2}
-                              className="animate-pulse opacity-60"
-                            />
-                          )}
-
-                          {/* Center Radiant Beacon Dot */}
+                          {/* Halo ring (no heavy feGaussianBlur) */}
                           <circle
-                            r={isHQ ? 5.5 : isSelected ? 5.0 : 4.0}
+                            r={isSelected ? 10 : isHQ ? 8.5 : 6.5}
+                            fill={isHQ ? "rgba(255,255,255,0.16)" : "rgba(255,186,36,0.18)"}
+                            stroke={isHQ ? "#FFFFFF" : "#FFBA24"}
+                            strokeWidth={0.9}
+                            strokeOpacity={isSelected ? 0.8 : 0.45}
+                          />
+
+                          {/* Center Dot */}
+                          <circle
+                            r={isHQ ? 5.0 : isSelected ? 4.6 : 3.8}
                             fill={isHQ ? "#FFFFFF" : "#FFBA24"}
                             stroke={isHQ ? "#FFBA24" : "#000000"}
-                            strokeWidth={isHQ ? 2 : 1.5}
-                            filter={isSelected || isHQ ? "url(#goldGlow)" : undefined}
-                            className="transition-all duration-200 group-hover/pin:scale-125"
+                            strokeWidth={isHQ ? 1.8 : 1.4}
                           />
 
-                          {/* Permanent Mini Pill Badge */}
-                          <g transform={`translate(0, ${badgeY})`} className="transition-all duration-200">
-                            {(() => {
-                              const pillWidth = Math.max(74, Math.round(cp.label.length * 6.5 + 20));
-                              return (
-                                <>
-                                  <rect
-                                    x={-pillWidth / 2}
-                                    y="-9"
-                                    width={pillWidth}
-                                    height="18"
-                                    rx="9"
-                                    className={`transition-all duration-200 ${isSelected
-                                      ? "fill-[#FFBA24] stroke-white"
-                                      : "fill-black/85 stroke-white/20 group-hover/pin:stroke-[#FFBA24]/60"
-                                      }`}
-                                    strokeWidth={1}
-                                    filter={isSelected ? "drop-shadow(0 2px 8px rgba(255, 186, 36, 0.5))" : undefined}
-                                  />
-                                  <text
-                                    textAnchor="middle"
-                                    y="3.5"
-                                    className={`text-[9.5px] font-bold tracking-wider transition-colors duration-200 select-none ${isSelected ? "fill-black" : "fill-white/90 group-hover/pin:fill-[#FFBA24]"
-                                      }`}
-                                    style={{ fontFamily: '"Montserrat", sans-serif' }}
-                                  >
-                                    {cp.label}
-                                  </text>
-                                </>
-                              );
-                            })()}
+                          {/* Badge Pill */}
+                          <g transform={`translate(${ox}, ${oy})`}>
+                            <rect
+                              x={-pillWidth / 2}
+                              y="-10"
+                              width={pillWidth}
+                              height="20"
+                              rx="10"
+                              className={`transition-colors duration-200 ${
+                                isSelected
+                                  ? "fill-[#FFBA24] stroke-white"
+                                  : "fill-[#08090d]/95 stroke-white/25 group-hover/pin:stroke-[#FFBA24]/70"
+                              }`}
+                              strokeWidth={1}
+                            />
+                            <text
+                              textAnchor="middle"
+                              y="3.8"
+                              className={`text-[11px] font-bold tracking-[0.06em] select-none ${
+                                isSelected ? "fill-black" : "fill-white/95 group-hover/pin:fill-[#FFBA24]"
+                              }`}
+                              style={{ fontFamily: '"Montserrat", sans-serif', fontVariantCaps: "all-small-caps" }}
+                            >
+                              {cp.label}
+                            </text>
                           </g>
                         </g>
                       );
                     })}
                   </g>
                 </svg>
+              </div>
 
-                {/* Interactive Selected Country Roster Card (Floating on Map) */}
-                <div className="glass-panel-strong absolute bottom-3 right-3 sm:bottom-4 sm:right-4 z-30 max-w-[calc(100%-24px)] sm:max-w-sm rounded-2xl p-4 transition-all duration-300">
-                  <div className="mb-2.5 flex items-center justify-between border-b border-white/10 pb-2">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xl">{selectedCountry.flag}</span>
-                      <div>
-                        <div className="text-sm font-bold text-white tracking-wide">
-                          {selectedCountry.name}
-                        </div>
-                        <div className="text-[10px] uppercase tracking-wider text-[#FFBA24] font-semibold">
-                          {selectedCountry.count}{" "}
-                          {selectedCountry.count === 1 ? "Connected Team" : "Connected Teams"}
-                        </div>
+              {/* Docked Selected Country Roster Card BELOW the Map (Zero clipping, zero overlap!) */}
+              <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5">
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2.5">
+                  <div className="flex items-center gap-2.5">
+                    <span className="text-xl" aria-hidden="true">{selectedCountry.flag}</span>
+                    <div>
+                      <div className="text-sm font-bold text-white tracking-wide">
+                        {selectedCountry.name}
+                      </div>
+                      <div
+                        className="text-[11.5px] tracking-[0.08em] text-[#FFBA24] font-semibold"
+                        style={{ fontVariantCaps: "all-small-caps" }}
+                      >
+                        <span className="font-num">{selectedCountry.count}</span>{" "}
+                        {selectedCountry.count === 1 ? "Connected Team" : "Connected Teams"}
                       </div>
                     </div>
-                    {selectedCountry.id === "usa" && (
-                      <span className="rounded-md border border-[#FFBA24]/30 bg-[#FFBA24]/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#FFBA24]">
-                        FTC 772 HQ
-                      </span>
-                    )}
                   </div>
+                  {selectedCountry.id === "usa" && (
+                    <span
+                      className="rounded-md border border-[#FFBA24]/30 bg-[#FFBA24]/10 px-2.5 py-0.5 text-[11px] font-bold tracking-[0.1em] text-[#FFBA24] whitespace-nowrap"
+                      style={{ fontVariantCaps: "all-small-caps" }}
+                    >
+                      FTC <span className="font-num">772</span> HQ
+                    </span>
+                  )}
+                </div>
 
-                  {/* Scrollable list of teams in this country */}
-                  <div className="max-h-36 sm:max-h-44 space-y-1.5 overflow-y-auto pr-1 text-xs">
-                    {selectedCountry.teams.map((team) => (
-                      <div
-                        key={team.number}
-                        className="flex items-center justify-between rounded-lg bg-white/5 px-2.5 py-1.5 transition-colors hover:bg-white/10"
-                      >
-                        <div className="flex items-center gap-2">
-                          <span
-                            className="font-bold text-[#FFBA24] tracking-wider text-xs"
-                            style={{ fontFamily: '"Supercharge Straight Expand", sans-serif' }}
-                          >
-                            {team.number.replace(/0/g, "o")}
-                          </span>
-                          <span className="font-medium text-white/90 truncate max-w-[140px] sm:max-w-[170px]">
-                            {team.name}
-                          </span>
-                        </div>
-                        <span className="rounded bg-black/60 px-1.5 py-0.5 text-[10px] font-semibold text-white/70">
-                          {team.location}
+                <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                  {selectedCountry.teams.map((team) => (
+                    <div
+                      key={team.number}
+                      className="flex items-center justify-between gap-2.5 rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-xs transition-colors hover:bg-white/[0.06]"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span className="font-num font-bold text-[#FFBA24] tracking-wide flex-shrink-0">
+                          {team.number}
+                        </span>
+                        <span className="font-medium text-white/90 truncate">
+                          {team.name}
                         </span>
                       </div>
-                    ))}
-                  </div>
+                      <span className="max-w-[44%] truncate rounded bg-white/10 px-1.5 py-0.5 text-[11px] font-medium text-white/75 flex-shrink-0">
+                        {team.location}
+                      </span>
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>
           )}
 
-          {/* ═════════════════════════════════════════════════════════════════ */}
-          {/* 2. DIRECTORY VIEW (Dual-Column Full Roster)                     */}
-          {/* ═════════════════════════════════════════════════════════════════ */}
+          {/* 2. DIRECTORY VIEW (Dual-Column Full Roster) */}
           {viewMode === "directory" && (
-            <div className="grid gap-x-12 gap-y-6 lg:grid-cols-2 animate-fadeIn">
+            <div className="grid gap-x-12 gap-y-6 lg:grid-cols-2">
               {/* Left Column: US Teams */}
               <div>
-                <div className="mb-4 flex items-center justify-between border-b border-white/10 pb-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-white/50">
+                <div
+                  className="mb-4 flex items-center justify-between gap-2 border-b border-white/10 pb-2 text-[12px] font-semibold tracking-[0.14em] text-white/60"
+                  style={{ fontVariantCaps: "all-small-caps" }}
+                >
                   <span className="flex items-center gap-2">
-                    <span>🇺🇸</span>
+                    <span aria-hidden="true">🇺🇸</span>
                     <span>United States Alliances</span>
                   </span>
-                  <span>11 Teams</span>
+                  <span className="font-num whitespace-nowrap">{US_ALLIANCE_TEAMS.length} Teams</span>
                 </div>
                 <div className="space-y-1">
-                  {usTeams.map((team) => (
+                  {US_ALLIANCE_TEAMS.map((team) => (
                     <div
                       key={team.number}
-                      className="group flex items-center justify-between rounded-xl px-4 py-2.5 transition-all duration-200 hover:bg-white/5 hover:translate-x-1"
+                      className="group flex items-center justify-between gap-2 rounded-xl px-2.5 sm:px-4 py-2.5 transition-all duration-200 hover:bg-white/5 hover:translate-x-1"
                     >
-                      <div className="flex items-center gap-4 sm:gap-6">
-                        <span
-                          className="w-24 sm:w-28 flex-shrink-0 text-left text-xl font-bold tracking-wider text-white transition-colors group-hover:text-white"
-                          style={{ fontFamily: '"Supercharge Straight Expand", sans-serif' }}
-                        >
-                          {team.number.replace(/0/g, "o")}
+                      <div className="flex items-center gap-3 sm:gap-6 min-w-0">
+                        <span className="font-num w-14 sm:w-20 flex-shrink-0 text-left text-sm sm:text-lg font-extrabold tracking-wide text-white">
+                          {team.number}
                         </span>
-                        <span className="text-sm font-medium text-white/90 group-hover:text-white">
+                        <span className="text-sm font-medium text-white/90 group-hover:text-white truncate">
                           {team.name}
                         </span>
                       </div>
-                      <span className="rounded-md border border-white/10 bg-white/5 px-2.5 py-0.5 text-xs font-semibold text-white/70 group-hover:border-white/30 group-hover:text-white">
+                      <span className="rounded-md border border-white/10 bg-white/5 px-2 sm:px-2.5 py-0.5 text-[11px] sm:text-xs font-semibold text-white/75 flex-shrink-0">
                         {team.location}
                       </span>
                     </div>
@@ -516,31 +472,31 @@ export default function TeamsNetwork() {
 
               {/* Right Column: International Teams */}
               <div>
-                <div className="mb-4 flex items-center justify-between border-b border-white/10 pb-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#FFBA24]/70">
+                <div
+                  className="mb-4 flex items-center justify-between gap-2 border-b border-white/10 pb-2 text-[12px] font-semibold tracking-[0.14em] text-[#FFBA24]/85"
+                  style={{ fontVariantCaps: "all-small-caps" }}
+                >
                   <span className="flex items-center gap-2">
-                    <span>🌍</span>
+                    <span aria-hidden="true">🌍</span>
                     <span>International Alliances</span>
                   </span>
-                  <span>10 Teams</span>
+                  <span className="font-num whitespace-nowrap">{INTERNATIONAL_ALLIANCE_TEAMS.length} Teams</span>
                 </div>
                 <div className="space-y-1">
-                  {internationalTeams.map((team) => (
+                  {INTERNATIONAL_ALLIANCE_TEAMS.map((team) => (
                     <div
                       key={team.number}
-                      className="group flex items-center justify-between rounded-xl px-4 py-2.5 transition-all duration-200 hover:bg-[#FFBA24]/5 hover:translate-x-1"
+                      className="group flex flex-wrap xs:flex-nowrap items-center justify-between gap-x-2 gap-y-1 rounded-xl px-2.5 sm:px-4 py-2.5 transition-all duration-200 hover:bg-[#FFBA24]/5 hover:translate-x-1"
                     >
-                      <div className="flex items-center gap-4 sm:gap-6">
-                        <span
-                          className="w-24 sm:w-28 flex-shrink-0 text-left text-xl font-bold tracking-wider text-[#FFBA24] transition-colors group-hover:text-[#FFD876]"
-                          style={{ fontFamily: '"Supercharge Straight Expand", sans-serif' }}
-                        >
-                          {team.number.replace(/0/g, "o")}
+                      <div className="flex items-center gap-3 sm:gap-6 min-w-0">
+                        <span className="font-num w-14 sm:w-20 flex-shrink-0 text-left text-sm sm:text-lg font-extrabold tracking-wide text-[#FFBA24] group-hover:text-[#FFD876]">
+                          {team.number}
                         </span>
-                        <span className="text-sm font-medium text-white/90 group-hover:text-white">
+                        <span className="text-sm font-medium text-white/90 group-hover:text-white truncate">
                           {team.name}
                         </span>
                       </div>
-                      <span className="rounded-md border border-[#FFBA24]/20 bg-[#FFBA24]/10 px-2.5 py-0.5 text-xs font-semibold text-[#FFBA24] group-hover:border-[#FFBA24]/40">
+                      <span className="max-w-full xs:max-w-[44%] truncate rounded-md border border-[#FFBA24]/20 bg-[#FFBA24]/10 px-2 sm:px-2.5 py-0.5 text-[11px] sm:text-xs font-semibold text-[#FFBA24] flex-shrink-0 ml-auto">
                         {team.location}
                       </span>
                     </div>
@@ -550,23 +506,43 @@ export default function TeamsNetwork() {
             </div>
           )}
 
-          {/* Quick Alliance Stats Bar */}
+          {/* Quick Alliance Stats Bar (computed dynamically from data arrays) */}
           <div className="mt-10 pt-6 border-t border-white/10 grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
             <div>
-              <AnimatedStat value="21" className="text-2xl font-bold text-white font-names" />
-              <div className="text-[10px] uppercase tracking-wider text-white/40 mt-0.5">Connected Teams</div>
+              <AnimatedStat value={NETWORK_TEAM_COUNT} className="text-2xl sm:text-[1.7rem] text-white" />
+              <div
+                className="text-[12px] font-medium tracking-[0.1em] text-white/60 mt-1.5"
+                style={{ fontVariantCaps: "all-small-caps" }}
+              >
+                Connected Teams
+              </div>
             </div>
             <div>
-              <AnimatedStat value="8" className="text-2xl font-bold text-white font-names" />
-              <div className="text-[10px] uppercase tracking-wider text-white/40 mt-0.5">US States</div>
+              <AnimatedStat value={NETWORK_US_STATES_COUNT} className="text-2xl sm:text-[1.7rem] text-white" />
+              <div
+                className="text-[12px] font-medium tracking-[0.1em] text-white/60 mt-1.5"
+                style={{ fontVariantCaps: "all-small-caps" }}
+              >
+                US States
+              </div>
             </div>
             <div>
-              <AnimatedStat value="6" className="text-2xl font-bold text-[#FFBA24] font-names" />
-              <div className="text-[10px] uppercase tracking-wider text-white/40 mt-0.5">Countries</div>
+              <AnimatedStat value={NETWORK_COUNTRY_COUNT} className="text-2xl sm:text-[1.7rem] text-[#FFBA24]" />
+              <div
+                className="text-[12px] font-medium tracking-[0.1em] text-white/60 mt-1.5"
+                style={{ fontVariantCaps: "all-small-caps" }}
+              >
+                Countries Total
+              </div>
             </div>
             <div>
-              <AnimatedStat value="1oo%" className="text-2xl font-bold text-[#FFBA24] font-names" />
-              <div className="text-[10px] uppercase tracking-wider text-white/40 mt-0.5">Gracious Professionalism</div>
+              <AnimatedStat value="100%" className="text-2xl sm:text-[1.7rem] text-[#FFBA24]" />
+              <div
+                className="text-[12px] font-medium tracking-[0.1em] text-white/60 mt-1.5"
+                style={{ fontVariantCaps: "all-small-caps" }}
+              >
+                Gracious Professionalism
+              </div>
             </div>
           </div>
         </div>

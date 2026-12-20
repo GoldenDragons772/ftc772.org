@@ -13,23 +13,14 @@ export const metadata: Metadata = {
   title: "Golden Dragons — FTC 772",
   description:
     "Official website of the FTC 772 Golden Dragons Robotics Team from the SC Governor's School for Science & Mathematics.",
+  alternates: { canonical: "/" },
 };
 
 export default function Home() {
   return (
     <>
       <ScrollUp />
-      <div className="relative overflow-hidden bg-transparent">
-        {/* Crisp Triangle-Mesh & Subtle Grid Background for Real Liquid Glass Refraction */}
-        <div
-          className="pointer-events-none fixed inset-0 bg-triangle-mesh bg-cover bg-top opacity-65"
-          aria-hidden="true"
-        />
-        <div
-          className="pointer-events-none fixed inset-0 bg-dragon-grid bg-[length:48px_48px] opacity-35"
-          aria-hidden="true"
-        />
-
+      <div className="relative overflow-x-clip bg-transparent">
         <div className="relative z-10">
           <Hero />
           <PartnerMarquee />

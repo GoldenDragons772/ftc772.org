@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useState, useCallback, useRef } from "react";
 import AnimatedStat from "@/components/Common/AnimatedStat";
+import { TEAM_STATS } from "@/data/teamStats";
 
 interface OutreachImage {
   src: string;
@@ -119,20 +120,25 @@ const OutreachSection = () => {
 
   // Reveal animations observer
   useEffect(() => {
+    const els = document.querySelectorAll(".reveal-up, .reveal-stagger");
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      els.forEach((el) => el.classList.add("in-view"));
+      return;
+    }
+
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
             entry.target.classList.add("in-view");
+            observer.unobserve(entry.target);
           }
         });
       },
-      { threshold: 0.1 }
+      { threshold: 0.02, rootMargin: "0px 0px 40px 0px" }
     );
 
-    document.querySelectorAll(".reveal-up, .reveal-stagger").forEach((el) => {
-      observer.observe(el);
-    });
+    els.forEach((el) => observer.observe(el));
 
     return () => observer.disconnect();
   }, []);
@@ -142,54 +148,55 @@ const OutreachSection = () => {
     (currentIndex - 1 + outreachImages.length) % outreachImages.length;
 
   return (
-    <section className="relative overflow-hidden py-12 md:py-16">
+    <section className="relative overflow-x-clip py-12 md:py-16">
       <div className="container relative z-10">
         <div className="grid items-center gap-12 lg:grid-cols-[1fr_1fr]">
           {/* Left Content */}
-          <div className="reveal-up glass-panel rounded-[28px] p-6 sm:p-8">
-            <div className="mb-4 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.2em] text-white/50">
-              <span className="text-[#FFBA24]">05</span> Outreach
+          <div className="reveal-up">
+            <div
+              className="mb-4 flex items-center gap-3 text-[13px] font-semibold tracking-[0.16em] text-white/60"
+              style={{ fontVariantCaps: "all-small-caps" }}
+            >
+              <span className="font-num text-[#FFBA24]">05</span> <span>Outreach</span>
             </div>
             <h2
-              className="text-4xl lowercase leading-[0.95] tracking-[0.06em] md:text-5xl lg:text-6xl"
+              className="text-[clamp(1.85rem,8.4vw,3rem)] md:text-5xl lg:text-6xl lowercase leading-[1.05] tracking-[0.06em] overflow-visible pr-2"
               style={{ fontFamily: '"Supercharge Expand", sans-serif' }}
             >
-              <span className="text-white">more than</span>
+              <span className="text-white">beyond</span>
               <br />
-              <span className="text-[#FFBA24]">just robots.</span>
+              <span className="text-[#FFBA24]">the field.</span>
             </h2>
 
             {/* Key Stats */}
             <div className="mt-10 border-t border-white/10">
-              <div className="flex items-baseline gap-6 border-b border-white/10 py-5">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 border-b border-white/10 py-5">
                 <AnimatedStat
-                  value="7.5k+"
-                  className="text-5xl text-[#FFBA24] lowercase"
-                  style={{ fontFamily: '"Supercharge Expand", sans-serif' }}
+                  value={TEAM_STATS.outreachHoursShort}
+                  className="text-[clamp(1.8rem,7vw,2.25rem)] sm:text-4xl text-[#FFBA24] flex-shrink-0 sm:min-w-[180px]"
                 />
-                <p className="text-sm leading-relaxed text-white/60">
-                  Outreach hours dedicated to spreading STEM education across South Carolina and beyond.
+                <p className="max-w-[46ch] text-sm leading-relaxed text-white/70">
+                  Outreach hours from robotics workshops, robot demos, and community events across South Carolina.
                 </p>
               </div>
-              <div className="flex items-baseline gap-6 border-b border-white/10 py-5">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 border-b border-white/10 py-5">
                 <AnimatedStat
-                  value="5oo+"
-                  className="text-5xl text-[#FFBA24] lowercase"
-                  style={{ fontFamily: '"Supercharge Expand", sans-serif' }}
+                  value={TEAM_STATS.studentsReached}
+                  className="text-[clamp(1.8rem,7vw,2.25rem)] sm:text-4xl text-[#FFBA24] flex-shrink-0 sm:min-w-[180px]"
                 />
-                <p className="text-sm leading-relaxed text-white/60">
-                  Students reached through robotics workshops, summer camps, and school visits.
+                <p className="max-w-[46ch] text-sm leading-relaxed text-white/70">
+                  Students reached through robotics workshops, school visits, robot demos, and our children&apos;s book.
                 </p>
               </div>
             </div>
 
-            <Link href="/team/" className="glass-btn-ghost mt-8 inline-flex">
-              Meet the Team <span className="text-lg">→</span>
+            <Link href="/outreach/" className="glass-btn-ghost mt-8 inline-flex whitespace-nowrap">
+              See Our Outreach <span className="text-lg" aria-hidden="true">→</span>
             </Link>
           </div>
 
           {/* Right Photo Carousel: Rotating selection with slide and bounce */}
-          <div className="reveal-up" style={{ transitionDelay: "200ms" }}>
+          <div className="reveal-up" style={{ transitionDelay: "80ms" }}>
             <div className="glass-panel overflow-hidden rounded-[26px] p-3 shadow-[0_20px_60px_rgba(0,0,0,0.6)] border border-white/10 hover:border-[#FFBA24]/40 transition-colors duration-300">
               <div
                 className="group relative overflow-hidden rounded-[20px] aspect-[4/3] w-full bg-black/40 select-none"
@@ -198,14 +205,14 @@ const OutreachSection = () => {
                 onTouchStart={handleTouchStart}
                 onTouchEnd={handleTouchEnd}
               >
-                {/* Sliding Carousel Track with Elastic Bounce Physics */}
+                {/* Sliding Carousel Track with Damped Deceleration */}
                 <div
                   className="flex h-full w-full"
                   onTransitionEnd={handleTransitionEnd}
                   style={{
                     transform: `translateX(-${currentIndex * 100}%)`,
                     transition: isTransitioning
-                      ? "transform 0.85s cubic-bezier(0.34, 1.42, 0.64, 1)"
+                      ? "transform 0.72s cubic-bezier(0.22, 1, 0.36, 1)"
                       : "none",
                   }}
                 >
@@ -227,32 +234,35 @@ const OutreachSection = () => {
                         }
                         priority={idx === 1}
                       />
-                      {/* Ambient gradient vignette */}
-                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/25" />
+                      {/* Ambient cubic-eased gradient vignette */}
+                      <div className="scrim-bottom-eased pointer-events-none absolute inset-x-0 bottom-0 h-1/2" />
+                      <div className="scrim-top-eased pointer-events-none absolute inset-x-0 top-0 h-1/4" />
                     </div>
                   ))}
                 </div>
 
                 {/* Dynamic Floating Caption Pill */}
-                <div className="absolute top-4 left-4 z-10 flex items-center gap-2 rounded-full border border-white/15 bg-black/65 px-3.5 py-1 text-xs font-medium tracking-wide text-white/90 backdrop-blur-md shadow-lg">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#FFBA24]" />
-                  <span>{outreachImages[activeDotIndex].caption}</span>
+                <div className="absolute top-3.5 left-3.5 z-10 flex max-w-[calc(100%-1.75rem)] items-center gap-2 rounded-full border border-white/15 bg-black/75 px-3.5 py-1 text-xs font-medium tracking-[0.04em] text-white/90 shadow-lg">
+                  <span className="h-1.5 w-1.5 flex-shrink-0 rounded-full bg-[#FFBA24]" />
+                  <span className="truncate">{outreachImages[activeDotIndex].caption}</span>
                 </div>
 
                 {/* Navigation Chevrons (visible on hover or focus) */}
                 <button
+                  type="button"
                   onClick={goToPrev}
                   aria-label="Previous image"
-                  className="absolute left-3 top-1/2 -translate-y-1/2 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-black/70 text-white/80 border border-white/20 backdrop-blur-md opacity-0 group-hover:opacity-100 transition-all duration-200 hover:border-[#FFBA24] hover:text-[#FFBA24] hover:scale-110 active:scale-95 shadow-lg"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-black/75 text-white/85 border border-white/20 opacity-0 group-hover:opacity-100 transition-all duration-200 hover:border-[#FFBA24] hover:text-[#FFBA24] hover:scale-105 active:scale-95 shadow-lg focus:opacity-100"
                 >
                   <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" />
                   </svg>
                 </button>
                 <button
+                  type="button"
                   onClick={goToNext}
                   aria-label="Next image"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-black/70 text-white/80 border border-white/20 backdrop-blur-md opacity-0 group-hover:opacity-100 transition-all duration-200 hover:border-[#FFBA24] hover:text-[#FFBA24] hover:scale-110 active:scale-95 shadow-lg"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-black/75 text-white/85 border border-white/20 opacity-0 group-hover:opacity-100 transition-all duration-200 hover:border-[#FFBA24] hover:text-[#FFBA24] hover:scale-105 active:scale-95 shadow-lg focus:opacity-100"
                 >
                   <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
@@ -260,7 +270,7 @@ const OutreachSection = () => {
                 </button>
 
                 {/* Dot Indicators */}
-                <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2 bg-black/55 px-3 py-1.5 rounded-full border border-white/10 backdrop-blur-md">
+                <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2 bg-black/70 px-3 py-1.5 rounded-full border border-white/10">
                   {outreachImages.map((_, idx) => (
                     <button
                       key={idx}
