@@ -685,7 +685,7 @@ export default function SponsorPageClient() {
                         boxShadow: isActive ? `0 8px 24px -6px ${tier.glowColor}` : "none",
                       }}
                     >
-                      <span className="subhead-sc text-[10px] font-bold tracking-widest opacity-80">
+                      <span className="subhead-sc text-[11px] font-bold tracking-widest opacity-85">
                         {tier.id === "silver" && "Entry"}
                         {tier.id === "gold" && "Best Value"}
                         {tier.id === "platinum" && "Premier"}
@@ -815,12 +815,12 @@ export default function SponsorPageClient() {
                           }}
                         >
                           <span
-                            className="text-[10px] sm:text-[11px] lowercase tracking-[0.06em] whitespace-nowrap leading-tight"
+                            className="text-[11px] lowercase tracking-[0.06em] whitespace-nowrap leading-tight"
                             style={{ fontFamily: '"Supercharge Straight Expand", sans-serif' }}
                           >
                             {tier.name.toLowerCase()}
                           </span>
-                          <span className="font-num text-[10px] opacity-85 tracking-tight whitespace-nowrap mt-0.5">
+                          <span className="font-num text-[11px] opacity-90 tracking-tight whitespace-nowrap mt-0.5">
                             {tier.id === "silver"
                               ? "$100+"
                               : tier.id === "gold"
@@ -875,7 +875,7 @@ export default function SponsorPageClient() {
 
                   {/* Compact Right-Aligned Investment Box */}
                   <div className="flex flex-col items-end text-right flex-shrink-0 self-start sm:self-center">
-                    <span className="subhead-sc text-[10px] sm:text-xs font-bold tracking-[0.22em] text-white/45 mb-1">
+                    <span className="subhead-sc text-[11px] sm:text-xs font-bold tracking-[0.22em] text-white/55 mb-1">
                       Investment
                     </span>
                     <div
@@ -1025,7 +1025,7 @@ export default function SponsorPageClient() {
                               >
                                 {t.name.toLowerCase()}
                               </div>
-                              <div className="font-num text-[10px] font-medium opacity-75 whitespace-nowrap mt-0.5">{t.price}</div>
+                              <div className="font-num text-[11px] font-medium opacity-80 whitespace-nowrap mt-0.5">{t.price}</div>
                             </th>
                           ))}
                         </tr>
@@ -1165,7 +1165,7 @@ export default function SponsorPageClient() {
 
                       {/* Featured badge */}
                       <span
-                        className="subhead-sc absolute top-3 left-4 rounded-full border px-2.5 py-0.5 text-[10px] font-bold tracking-widest whitespace-nowrap"
+                        className="subhead-sc absolute top-3 left-4 rounded-full border px-2.5 py-0.5 text-[11px] font-bold tracking-widest whitespace-nowrap"
                         style={{
                           backgroundColor: `${lerpedTheme.hex}22`,
                           borderColor: `${lerpedTheme.hex}44`,

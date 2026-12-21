@@ -141,8 +141,8 @@ const OpenSourcePage = () => {
                   </div>
                 </div>
               </div>
-              <div className="relative z-10 text-center max-w-2xl">
-                <h3 className="font-names lowercase text-[clamp(1.05rem,2vw,1.6rem)] leading-[1.25] tracking-[0.04em] text-white/95 mb-3 group-hover:text-primary transition-colors overflow-visible px-1">
+              <div className="relative z-10 text-center max-w-3xl">
+                <h3 className="font-names lowercase text-balance text-[clamp(1.05rem,1.85vw,1.5rem)] leading-[1.28] tracking-[0.04em] text-white/95 mb-3 group-hover:text-primary transition-colors overflow-visible px-1">
                   Golden Dragons Documentation Site
                 </h3>
                 <span className="inline-flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-sm sm:text-base md:text-lg text-white/65 group-hover:text-white transition-colors">

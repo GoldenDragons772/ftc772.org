@@ -206,15 +206,15 @@ const Header = () => {
                     className="absolute right-2 top-1/2 block translate-y-[-50%] rounded-xl px-3 py-[6px] lg:hidden z-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFBA24]"
                   >
                     <span
-                      className={`relative my-1.5 block h-0.5 w-[24px] bg-white transition-all duration-300 ${navbarOpen ? "top-[7px] rotate-45" : ""
+                      className={`relative my-1.5 block h-0.5 w-[24px] bg-white transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${navbarOpen ? "translate-y-[8px] rotate-45" : ""
                         }`}
                     />
                     <span
-                      className={`relative my-1.5 block h-0.5 w-[24px] bg-white transition-all duration-300 ${navbarOpen ? "opacity-0" : ""
+                      className={`relative my-1.5 block h-0.5 w-[24px] bg-white transition-opacity duration-150 ease-out ${navbarOpen ? "opacity-0" : ""
                         }`}
                     />
                     <span
-                      className={`relative my-1.5 block h-0.5 w-[24px] bg-white transition-all duration-300 ${navbarOpen ? "top-[-8px] -rotate-45" : ""
+                      className={`relative my-1.5 block h-0.5 w-[24px] bg-white transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${navbarOpen ? "-translate-y-[8px] -rotate-45" : ""
                         }`}
                     />
                   </button>

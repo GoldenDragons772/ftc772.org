@@ -3,15 +3,26 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect } from "react";
+import GoldBrushFill, { DragonScalePalette } from "@/components/PathCards/HexagonWaterfall";
 
-const robots = [
+const robots: Array<{
+  name: string;
+  season: string;
+  id: string;
+  image: string;
+  palette: DragonScalePalette;
+  borderHover: string;
+  hoverTextColor: string;
+  dotColor: string;
+  scale: string;
+}> = [
   {
     name: "Botsune Miku I",
     season: "2025-26",
     id: "botsune",
     image: "/images/robot/render/Miku1_poster.webp",
-    accentColor: "rgba(34, 211, 238, 0.35)",
-    borderHover: "hover:border-cyan-400/40",
+    palette: "cyan",
+    borderHover: "hover:border-cyan-400/50",
     hoverTextColor: "group-hover:text-cyan-400",
     dotColor: "bg-cyan-400",
     scale: "scale-[1.22]",
@@ -21,8 +32,8 @@ const robots = [
     season: "2025-26",
     id: "miku2",
     image: "/images/robot/render/Miku2_poster.webp",
-    accentColor: "rgba(220, 38, 38, 0.35)",
-    borderHover: "hover:border-red-500/40",
+    palette: "red",
+    borderHover: "hover:border-red-500/50",
     hoverTextColor: "group-hover:text-red-500",
     dotColor: "bg-red-500",
     scale: "scale-100",
@@ -32,8 +43,8 @@ const robots = [
     season: "2024-25",
     id: "hydra",
     image: "/images/robot/render/Hydra_poster.webp",
-    accentColor: "rgba(255, 186, 36, 0.35)",
-    borderHover: "hover:border-[#FFBA24]/40",
+    palette: "gold",
+    borderHover: "hover:border-[#FFBA24]/50",
     hoverTextColor: "group-hover:text-[#FFBA24]",
     dotColor: "bg-[#FFBA24]",
     scale: "scale-[0.98]",
@@ -97,10 +108,12 @@ const RecentRobots = () => {
             <Link
               key={index}
               href={`/robot/#${robot.id}`}
-              className={`liquid-glass-card glass-panel group flex flex-col overflow-hidden rounded-[26px] p-6 sm:p-8 transition-all duration-300 hover:-translate-y-1 ${robot.borderHover}`}
+              className={`liquid-glass-card glass-panel group flex flex-col overflow-hidden rounded-[34px] p-6 sm:p-8 transition-all duration-300 hover:-translate-y-1 ${robot.borderHover}`}
             >
+              <GoldBrushFill palette={robot.palette} mode="tint" />
+
               {/* Image */}
-              <div className="mb-8 flex flex-grow items-center justify-center">
+              <div className="relative z-10 mb-8 flex flex-grow items-center justify-center">
                 <div className="relative h-52 w-full transition-transform duration-500 ease-out group-hover:scale-[1.04]">
                   <div className={`relative w-full h-full flex items-center justify-center ${robot.scale || ''}`}>
                     <Image
@@ -115,7 +128,7 @@ const RecentRobots = () => {
               </div>
 
               {/* Info */}
-              <div>
+              <div className="relative z-10">
                 <div className="mb-2 flex items-center justify-between">
                   <span
                     className="font-num text-[11.5px] sm:text-xs font-semibold tracking-[0.12em] text-white/55"
@@ -139,14 +152,6 @@ const RecentRobots = () => {
                   <span className="transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true">→</span>
                 </div>
               </div>
-
-              {/* Hover glow (eased radial wash, no circular blur blob) */}
-              <div
-                className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-                style={{
-                  background: `radial-gradient(ellipse 65% 55% at 96% 4%, ${robot.accentColor} 0%, transparent 72%)`,
-                }}
-              />
             </Link>
           ))}
         </div>

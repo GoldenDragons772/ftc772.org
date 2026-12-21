@@ -1,4 +1,5 @@
 import Botsune1 from "@/components/Robots/Botsune1";
+import Spike from "@/components/Robots/Spike";
 import Clanky from "@/components/Robots/Clanky";
 import GilesCorey from "@/components/Robots/GilesCorey";
 import Hydra from "@/components/Robots/Hydra";
@@ -34,6 +35,7 @@ const AboutPage = () => {
           subtitle="Built for competition"
           subtitleClassName="subhead-sc normal-case text-[13px] font-semibold tracking-[0.18em] text-yellow"
         />
+        <Spike />
         <Botsune2 />
         <Botsune1 />
         <Clanky />

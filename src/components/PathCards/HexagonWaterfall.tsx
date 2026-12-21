@@ -2,58 +2,79 @@
 
 import { useEffect, useRef } from "react";
 
-/* ── Lightning bolt data ─────────────────────────────────────── */
-interface Bolt {
-  pts: [number, number][];
-  isBranch: boolean;
-  birthProg: number; // progressive stagger (0..0.1)
+export type DragonScalePalette = "gold" | "cyan" | "red";
+
+interface PaletteConfig {
+  stops: [string, string, string, string, string];
+  radialRgba: [string, string, string];
+  scaleFillRgb: string;
+  scaleRimLightRgb: string;
+  scaleRimDarkRgb: string;
+  emberLight: string;
+  emberWarm: string;
+  sheenRgb: string;
+  tintBaseRgba: [string, string, string];
 }
 
-// Recursive midpoint displacement for authentic, non-sporadic fractal lightning
-function generateFractalPath(
-  x1: number,
-  y1: number,
-  x2: number,
-  y2: number,
-  depth: number,
-  displacement: number
-): [number, number][] {
-  if (depth <= 0) {
-    return [
-      [x1, y1],
-      [x2, y2],
-    ];
-  }
+const PALETTES: Record<DragonScalePalette, PaletteConfig> = {
+  gold: {
+    stops: ["#FFECA2", "#FFD252", "#FFBA24", "#E08E0C", "#BD6800"],
+    radialRgba: ["rgba(255, 224, 128,", "rgba(255, 186, 36,", "rgba(196, 114, 10,"],
+    scaleFillRgb: "255, 232, 152",
+    scaleRimLightRgb: "255, 244, 198",
+    scaleRimDarkRgb: "120, 62, 0",
+    emberLight: "255, 248, 220",
+    emberWarm: "255, 198, 64",
+    sheenRgb: "255, 250, 224",
+    tintBaseRgba: ["rgba(255, 196, 52, 0.24)", "rgba(210, 128, 12, 0.14)", "rgba(120, 68, 4, 0.06)"],
+  },
+  cyan: {
+    stops: ["#E0FAFF", "#67E8F9", "#22D3EE", "#0891B2", "#0E7490"],
+    radialRgba: ["rgba(165, 243, 252,", "rgba(34, 211, 238,", "rgba(8, 145, 178,"],
+    scaleFillRgb: "165, 243, 252",
+    scaleRimLightRgb: "224, 250, 255",
+    scaleRimDarkRgb: "34, 211, 238",
+    emberLight: "224, 250, 255",
+    emberWarm: "56, 189, 248",
+    sheenRgb: "224, 250, 255",
+    tintBaseRgba: ["rgba(34, 211, 238, 0.24)", "rgba(8, 145, 178, 0.14)", "rgba(12, 74, 110, 0.06)"],
+  },
+  red: {
+    stops: ["#FFE4E6", "#FCA5A5", "#EF4444", "#DC2626", "#991B1B"],
+    radialRgba: ["rgba(254, 202, 202,", "rgba(239, 68, 68,", "rgba(185, 28, 28,"],
+    scaleFillRgb: "254, 165, 165",
+    scaleRimLightRgb: "255, 228, 230",
+    scaleRimDarkRgb: "239, 68, 68",
+    emberLight: "255, 228, 230",
+    emberWarm: "248, 113, 113",
+    sheenRgb: "255, 228, 230",
+    tintBaseRgba: ["rgba(239, 68, 68, 0.24)", "rgba(185, 28, 28, 0.14)", "rgba(100, 14, 14, 0.06)"],
+  },
+};
 
-  const midX = (x1 + x2) / 2;
-  const midY = (y1 + y2) / 2;
-
-  const dx = x2 - x1;
-  const dy = y2 - y1;
-  const len = Math.sqrt(dx * dx + dy * dy);
-  if (len < 2) {
-    return [
-      [x1, y1],
-      [x2, y2],
-    ];
-  }
-
-  // Perpendicular unit vector
-  const nx = -dy / len;
-  const ny = dx / len;
-
-  // Controlled, natural displacement
-  const offset = (Math.random() - 0.5) * 2 * displacement;
-  const dispX = midX + nx * offset;
-  const dispY = midY + ny * offset;
-
-  const left = generateFractalPath(x1, y1, dispX, dispY, depth - 1, displacement * 0.54);
-  const right = generateFractalPath(dispX, dispY, x2, y2, depth - 1, displacement * 0.54);
-
-  return [...left.slice(0, -1), ...right];
+interface DragonEmber {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  size: number;
+  life: number;
+  maxLife: number;
+  phase: number;
 }
 
-export default function GoldBrushFill() {
+/**
+ * Golden Dragon Scale Cascade + Dragonfire Ember hover fill.
+ * Supports solid molten-gold seal (`mode="solid"`, default for PathCards)
+ * and dark-glass tinted scale cascade (`mode="tint"`, for dark robot cards).
+ */
+export default function GoldBrushFill({
+  palette = "gold",
+  mode = "solid",
+}: {
+  palette?: DragonScalePalette;
+  mode?: "solid" | "tint";
+}) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
@@ -64,24 +85,37 @@ export default function GoldBrushFill() {
     const ctx = canvas.getContext("2d", { alpha: true });
     if (!ctx) return;
 
+    const pal = PALETTES[palette];
+    const isTint = mode === "tint";
+
     let raf = 0;
     let hovered = false;
     let isInView = false;
     let p = 0;
     let sheenT = 0;
-    let frameCount = 0;
-    let arrowX = 0;
-    let arrowY = 0;
-    let bolts: Bolt[] = [];
+    let originX = 0;
+    let originY = 0;
+    const embers: DragonEmber[] = [];
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const FRAME_INTERVAL = 1000 / 30; // Cap to <= 30 fps
+    const FRAME_INTERVAL = 1000 / 30;
     let lastDrawTime = 0;
 
-    /* ── sizing (use offsetWidth/offsetHeight so reveal scale() transforms never under-size the canvas) ── */
     const getLayoutSize = () => ({
       w: parent.offsetWidth + 4,
       h: parent.offsetHeight + 4,
     });
+
+    const syncOrigin = (r: DOMRect) => {
+      const el = parent.querySelector(".path-arrow");
+      if (el) {
+        const a = el.getBoundingClientRect();
+        originX = a.left + a.width / 2 - r.left + 2;
+        originY = a.top + a.height / 2 - r.top + 2;
+      } else {
+        originX = parent.offsetWidth - 40;
+        originY = 44;
+      }
+    };
 
     const resize = () => {
       const r = parent.getBoundingClientRect();
@@ -92,90 +126,13 @@ export default function GoldBrushFill() {
       canvas.style.width = `${w}px`;
       canvas.style.height = `${h}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      syncArrow(r);
-    };
-
-    const syncArrow = (r: DOMRect) => {
-      const el = parent.querySelector(".path-arrow");
-      if (el) {
-        const a = el.getBoundingClientRect();
-        arrowX = a.left + a.width / 2 - r.left;
-        arrowY = a.top + a.height / 2 - r.top;
-      } else {
-        arrowX = r.width - 54;
-        arrowY = 54;
-      }
+      syncOrigin(r);
     };
 
     resize();
     const ro = new ResizeObserver(resize);
     ro.observe(parent);
 
-    /* ── coherent fractal bolt generation (once per hover) ─ */
-    const genLightning = (w: number, h: number) => {
-      bolts = [];
-
-      // 4 purposeful lightning strike destinations from arrow
-      const targets: { tgt: [number, number]; branches: number }[] = [
-        // Primary long trunk across diagonal to bottom-left
-        { tgt: [w * 0.08, h * 0.9], branches: 2 },
-        // Secondary trunk reaching towards title/mid-left
-        { tgt: [w * 0.05, h * 0.44], branches: 1 },
-        // Downward trunk reaching south-center
-        { tgt: [w * 0.48, h * 0.94], branches: 1 },
-        // Upper arc reaching towards top-left
-        { tgt: [w * 0.22, h * 0.12], branches: 1 },
-      ];
-
-      targets.forEach((item, tIdx) => {
-        const tx = item.tgt[0];
-        const ty = item.tgt[1];
-        const dx = tx - arrowX;
-        const dy = ty - arrowY;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-
-        // Fractal main trunk
-        const trunkPts = generateFractalPath(arrowX, arrowY, tx, ty, 4, dist * 0.16);
-        bolts.push({
-          pts: trunkPts,
-          isBranch: false,
-          birthProg: tIdx * 0.02,
-        });
-
-        // 1-2 distinct acute branch forks
-        for (let b = 0; b < item.branches; b++) {
-          const ratio = (b + 1) / (item.branches + 1) * 0.5 + 0.25;
-          const ptIdx = Math.min(
-            trunkPts.length - 2,
-            Math.max(2, Math.floor(trunkPts.length * ratio))
-          );
-          const origin = trunkPts[ptIdx];
-          const trunkAngle = Math.atan2(dy, dx);
-          const branchAngle = trunkAngle + (b % 2 === 0 ? 0.48 : -0.48);
-          const branchLen = dist * (0.28 + Math.random() * 0.12);
-
-          const btx = origin[0] + Math.cos(branchAngle) * branchLen;
-          const bty = origin[1] + Math.sin(branchAngle) * branchLen;
-
-          const branchPts = generateFractalPath(
-            origin[0],
-            origin[1],
-            btx,
-            bty,
-            3,
-            branchLen * 0.18
-          );
-
-          bolts.push({
-            pts: branchPts,
-            isBranch: true,
-            birthProg: tIdx * 0.02 + 0.03,
-          });
-        }
-      });
-    };
-
-    /* ── events ───────────────────────────────────────────── */
     let lastTime = performance.now();
 
     const startLoop = () => {
@@ -192,14 +149,39 @@ export default function GoldBrushFill() {
       }
     };
 
+    const spawnEmber = (w: number, h: number, nearOrigin: boolean) => {
+      const sx = nearOrigin
+        ? originX + (Math.random() - 0.5) * 40
+        : Math.random() * w;
+      const sy = nearOrigin
+        ? originY + (Math.random() - 0.5) * 32
+        : h * (0.45 + Math.random() * 0.55);
+      embers.push({
+        x: sx,
+        y: sy,
+        vx: (Math.random() - 0.5) * 26,
+        vy: -(32 + Math.random() * 48),
+        size: 1.4 + Math.random() * 2.0,
+        life: 0,
+        maxLife: 0.45 + Math.random() * 0.5,
+        phase: Math.random() * Math.PI * 2,
+      });
+    };
+
     const drawStaticFill = () => {
       const { w, h } = getLayoutSize();
       ctx.clearRect(0, 0, w, h);
       if (!hovered) return;
       const gg = ctx.createLinearGradient(0, 0, w, h);
-      gg.addColorStop(0, "#FFECA2");
-      gg.addColorStop(0.5, "#FFBA24");
-      gg.addColorStop(1, "#BD6800");
+      if (isTint) {
+        gg.addColorStop(0, pal.tintBaseRgba[0]);
+        gg.addColorStop(0.55, pal.tintBaseRgba[1]);
+        gg.addColorStop(1, pal.tintBaseRgba[2]);
+      } else {
+        gg.addColorStop(0, pal.stops[0]);
+        gg.addColorStop(0.5, pal.stops[2]);
+        gg.addColorStop(1, pal.stops[4]);
+      }
       ctx.fillStyle = gg;
       ctx.fillRect(0, 0, w, h);
     };
@@ -212,7 +194,9 @@ export default function GoldBrushFill() {
       }
       resize();
       const { w, h } = getLayoutSize();
-      genLightning(w, h);
+      for (let i = 0; i < 10; i++) {
+        spawnEmber(w, h, true);
+      }
       startLoop();
     };
 
@@ -222,7 +206,7 @@ export default function GoldBrushFill() {
         drawStaticFill();
         return;
       }
-      if (p > 0.001) startLoop();
+      if (p > 0.001 || embers.length > 0) startLoop();
     };
 
     const io = new IntersectionObserver(
@@ -230,7 +214,7 @@ export default function GoldBrushFill() {
         isInView = entry.isIntersecting;
         if (!isInView) {
           stopLoop();
-        } else if (hovered || p > 0.001) {
+        } else if (hovered || p > 0.001 || embers.length > 0) {
           startLoop();
         }
       },
@@ -241,7 +225,15 @@ export default function GoldBrushFill() {
     parent.addEventListener("mouseenter", enter);
     parent.addEventListener("mouseleave", leave);
 
-    /* ── render loop (<= 30 fps, idle-stopped when not hovered/fading or offscreen) ── */
+    const traceDragonScale = (cx: number, cy: number, rx: number, ry: number) => {
+      ctx.beginPath();
+      ctx.moveTo(cx - rx, cy - ry * 0.35);
+      ctx.quadraticCurveTo(cx - rx * 0.65, cy + ry * 0.72, cx, cy + ry);
+      ctx.quadraticCurveTo(cx + rx * 0.65, cy + ry * 0.72, cx + rx, cy - ry * 0.35);
+      ctx.quadraticCurveTo(cx, cy - ry * 0.85, cx - rx, cy - ry * 0.35);
+      ctx.closePath();
+    };
+
     const draw = (now: number) => {
       raf = 0;
       if (!isInView) return;
@@ -263,147 +255,145 @@ export default function GoldBrushFill() {
       ) {
         resize();
       }
-      syncArrow(r);
-      frameCount++;
+      syncOrigin(r);
 
-      // Smooth time-based fill: ~0.9s to full 100% solid gold
       if (hovered) {
-        p = Math.min(1, p + dt / 0.9);
+        p = Math.min(1, p + dt / 0.78);
       } else {
-        p = Math.max(0, p - dt / 0.35);
+        p = Math.max(0, p - dt / 0.32);
       }
 
       ctx.clearRect(0, 0, w, h);
 
       if (p > 0.001) {
-        sheenT += 0.008;
-        const alpha = Math.min(1, p * 4.5);
+        sheenT += dt * 0.75;
+        const maxDist = Math.hypot(w, h);
+        const waveFront = p * maxDist * 1.15;
+
+        // 1. Expanding radial / linear fill (solid gold for PathCards, rich translucent tint for Robot tiles)
+        const baseAlpha = Math.min(1, p * 1.25) * (isTint ? 0.36 : 1);
+        const rg = ctx.createRadialGradient(originX, originY, 0, originX, originY, Math.max(waveFront, 1));
+        rg.addColorStop(0, `${pal.radialRgba[0]} ${Math.min(1, baseAlpha * 0.96)})`);
+        rg.addColorStop(0.45, `${pal.radialRgba[1]} ${Math.min(1, baseAlpha * 0.88)})`);
+        rg.addColorStop(0.78, `${pal.radialRgba[2]} ${Math.min(1, baseAlpha * 0.62)})`);
+        rg.addColorStop(1, "rgba(0, 0, 0, 0)");
 
         ctx.save();
-        ctx.globalAlpha = alpha;
-
-        /* ── metallic gold gradient ────────────────────── */
-        const gg = ctx.createLinearGradient(0, 0, w, h);
-        gg.addColorStop(0, "#FFECA2");
-        gg.addColorStop(0.22, "#FFD252");
-        gg.addColorStop(0.52, "#FFBA24");
-        gg.addColorStop(0.82, "#E08E0C");
-        gg.addColorStop(1, "#BD6800");
-
-        /* ── 1. radial gold surge expanding from arrow ──── */
-        const fillR = p * Math.max(w, h) * 1.85;
-        const fillA = Math.min(1, p * 2.2);
-        const rg = ctx.createRadialGradient(
-          arrowX,
-          arrowY,
-          0,
-          arrowX,
-          arrowY,
-          Math.max(fillR, 1)
-        );
-        rg.addColorStop(0, `rgba(255,186,36,${fillA})`);
-        rg.addColorStop(0.5, `rgba(255,210,66,${fillA * 0.9})`);
-        rg.addColorStop(0.85, `rgba(224,142,12,${fillA * 0.65})`);
-        rg.addColorStop(1, "rgba(189,104,0,0)");
         ctx.fillStyle = rg;
         ctx.fillRect(0, 0, w, h);
 
-        /* ── 2. solid gold seal (fills 100% of tile) ───── */
-        if (p > 0.35) {
-          const sa = Math.min(1, (p - 0.35) / 0.3);
-          ctx.save();
-          ctx.globalAlpha = alpha * sa;
+        if (p > 0.36) {
+          const sealAlpha = Math.min(1, (p - 0.36) / 0.42);
+          const gg = ctx.createLinearGradient(0, 0, w, h);
+          if (isTint) {
+            gg.addColorStop(0, pal.tintBaseRgba[0]);
+            gg.addColorStop(0.55, pal.tintBaseRgba[1]);
+            gg.addColorStop(1, pal.tintBaseRgba[2]);
+          } else {
+            gg.addColorStop(0, pal.stops[0]);
+            gg.addColorStop(0.24, pal.stops[1]);
+            gg.addColorStop(0.55, pal.stops[2]);
+            gg.addColorStop(0.84, pal.stops[3]);
+            gg.addColorStop(1, pal.stops[4]);
+          }
+          ctx.globalAlpha = sealAlpha;
           ctx.fillStyle = gg;
           ctx.fillRect(0, 0, w, h);
-          ctx.restore();
         }
+        ctx.restore();
 
-        /* ── 3. lightning bolts: natural, non-sporadic, disappear once filled ── */
-        // Bolts are brilliant during the initial strike (p: 0..0.25)
-        // Then smoothly dissolve into the gold fill (p: 0.25..0.55)
-        // Once p >= 0.55, bolts are completely gone (visibility = 0)
-        const boltVis = hovered
-          ? p < 0.25
-            ? 1
-            : Math.max(0, 1 - (p - 0.25) / 0.3)
-          : 0;
+        // 2. Interlocking Dragon Scale Cascade rippling across the tile
+        const rx = 24;
+        const ry = 20;
+        const colStep = rx * 1.72;
+        const rowStep = ry * 1.18;
+        const cols = Math.ceil(w / colStep) + 2;
+        const rows = Math.ceil(h / rowStep) + 2;
 
-        if (boltVis > 0.005) {
-          // Subtle high-voltage electric crackle without jittering the line coordinates
-          const electricShimmer = 0.92 + 0.08 * Math.sin(frameCount * 0.9);
+        ctx.save();
+        for (let row = -1; row < rows; row++) {
+          const offsetX = (row & 1) * (colStep * 0.5);
+          const cy = row * rowStep;
+          for (let col = -1; col < cols; col++) {
+            const cx = col * colStep + offsetX;
+            const d = Math.hypot(cx - originX, cy - originY);
+            const localP = Math.max(0, Math.min(1, (waveFront - d) / 96));
+            if (localP <= 0.01) continue;
 
-          for (const b of bolts) {
-            // Lightning strikes forward rapidly
-            const strikeProgress = Math.min(1, Math.max(0, (p - b.birthProg) / 0.16));
-            if (strikeProgress <= 0) continue;
+            const crest = Math.sin(localP * Math.PI);
+            const rimAlpha = isTint
+              ? crest * 0.48 + (p > 0.6 ? (p - 0.6) * 0.24 : 0)
+              : crest * 0.52 + (p > 0.6 ? (p - 0.6) * 0.16 : 0);
+            const fillAlpha = isTint
+              ? crest * 0.16 * (1 - p * 0.5)
+              : crest * 0.24 * (1 - p * 0.65);
 
-            const ptCount = Math.max(2, Math.floor(b.pts.length * strikeProgress));
+            traceDragonScale(cx, cy, rx * 0.94, ry * 0.94);
 
-            // Wide golden electrical glow aura
-            ctx.beginPath();
-            ctx.moveTo(b.pts[0][0], b.pts[0][1]);
-            for (let i = 1; i < ptCount; i++) ctx.lineTo(b.pts[i][0], b.pts[i][1]);
-            ctx.strokeStyle = `rgba(255,186,36,${boltVis * 0.5 * electricShimmer})`;
-            ctx.lineWidth = b.isBranch ? 4 : 7;
-            ctx.lineCap = "round";
-            ctx.lineJoin = "round";
-            ctx.shadowColor = "rgba(255,186,36,0.9)";
-            ctx.shadowBlur = 18;
-            ctx.stroke();
-            ctx.shadowBlur = 0;
-
-            // Intense gold beam
-            ctx.beginPath();
-            ctx.moveTo(b.pts[0][0], b.pts[0][1]);
-            for (let i = 1; i < ptCount; i++) ctx.lineTo(b.pts[i][0], b.pts[i][1]);
-            ctx.strokeStyle = `rgba(255,235,140,${boltVis * 0.85 * electricShimmer})`;
-            ctx.lineWidth = b.isBranch ? 2 : 3.5;
-            ctx.stroke();
-
-            // Crisp white-hot electrical core
-            ctx.beginPath();
-            ctx.moveTo(b.pts[0][0], b.pts[0][1]);
-            for (let i = 1; i < ptCount; i++) ctx.lineTo(b.pts[i][0], b.pts[i][1]);
-            ctx.strokeStyle = `rgba(255,255,255,${boltVis * 0.98})`;
-            ctx.lineWidth = b.isBranch ? 0.9 : 1.4;
-            ctx.stroke();
+            if (fillAlpha > 0.01) {
+              ctx.fillStyle = `rgba(${pal.scaleFillRgb}, ${fillAlpha.toFixed(3)})`;
+              ctx.fill();
+            }
+            if (rimAlpha > 0.01) {
+              ctx.strokeStyle =
+                !isTint && p > 0.65
+                  ? `rgba(${pal.scaleRimDarkRgb}, ${(rimAlpha * 0.55).toFixed(3)})`
+                  : `rgba(${pal.scaleRimLightRgb}, ${(isTint ? rimAlpha * 0.65 : rimAlpha).toFixed(3)})`;
+              ctx.lineWidth = 1.1;
+              ctx.stroke();
+            }
           }
         }
+        ctx.restore();
 
-        /* ── 4. origin flash at arrow ──────────────────── */
-        if (p < 0.25) {
-          const fa = Math.max(0, 1 - p * 4.5) * 0.9;
-          const fg = ctx.createRadialGradient(
-            arrowX,
-            arrowY,
-            0,
-            arrowX,
-            arrowY,
-            90
-          );
-          fg.addColorStop(0, `rgba(255,255,255,${fa})`);
-          fg.addColorStop(0.35, `rgba(255,230,160,${fa * 0.6})`);
-          fg.addColorStop(1, "rgba(255,186,36,0)");
-          ctx.fillStyle = fg;
-          ctx.fillRect(arrowX - 90, arrowY - 90, 180, 180);
-        }
-
-        /* ── 5. satin specular sheen on filled gold surface ── */
-        if (p > 0.4) {
-          const sa2 = Math.min(0.2, (p - 0.4) * 0.35);
-          const sx = ((sheenT % 2.4) - 0.7) * w;
-          const sg = ctx.createLinearGradient(sx, 0, sx + w * 0.55, h);
-          sg.addColorStop(0, "rgba(255,255,255,0)");
-          sg.addColorStop(0.5, `rgba(255,255,255,${sa2})`);
-          sg.addColorStop(1, "rgba(255,255,255,0)");
+        // 3. Diagonal satin sheen sweeping smoothly while hovered
+        if (p > 0.45) {
+          const sheenAlpha = Math.min(isTint ? 0.12 : 0.22, (p - 0.45) * (isTint ? 0.22 : 0.4));
+          const sx = ((sheenT % 2.2) - 0.6) * w;
+          const sg = ctx.createLinearGradient(sx, 0, sx + w * 0.5, h);
+          sg.addColorStop(0, "rgba(255, 255, 255, 0)");
+          sg.addColorStop(0.5, `rgba(${pal.sheenRgb}, ${sheenAlpha.toFixed(3)})`);
+          sg.addColorStop(1, "rgba(255, 255, 255, 0)");
           ctx.fillStyle = sg;
           ctx.fillRect(0, 0, w, h);
         }
-
-        ctx.restore();
       }
 
-      if (hovered || p > 0.001) {
+      // 4. Rising Dragonfire Embers
+      if (hovered && embers.length < 18 && Math.random() < 0.35) {
+        spawnEmber(w, h, p < 0.35);
+      }
+
+      for (let i = embers.length - 1; i >= 0; i--) {
+        const e = embers[i];
+        e.life += dt;
+        const ep = e.life / e.maxLife;
+        if (ep >= 1) {
+          embers.splice(i, 1);
+          continue;
+        }
+        e.vx += Math.sin(now * 0.006 + e.phase) * 28 * dt;
+        e.x += e.vx * dt;
+        e.y += e.vy * dt;
+        const ea = Math.sin(ep * Math.PI) * 0.85;
+        ctx.fillStyle =
+          !isTint && p > 0.7
+            ? `rgba(${pal.emberLight}, ${ea.toFixed(3)})`
+            : `rgba(${pal.emberWarm}, ${ea.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.ellipse(
+          e.x,
+          e.y,
+          e.size * 0.65,
+          e.size * 1.45,
+          Math.atan2(e.vy, e.vx) + Math.PI / 2,
+          0,
+          Math.PI * 2
+        );
+        ctx.fill();
+      }
+
+      if (hovered || p > 0.001 || embers.length > 0) {
         raf = requestAnimationFrame(draw);
       }
     };
@@ -415,7 +405,7 @@ export default function GoldBrushFill() {
       parent.removeEventListener("mouseenter", enter);
       parent.removeEventListener("mouseleave", leave);
     };
-  }, []);
+  }, [palette, mode]);
 
   return (
     <canvas

@@ -13,7 +13,8 @@ export default function OffscreenAnimationPauser() {
   useEffect(() => {
     if (typeof IntersectionObserver === "undefined") return;
 
-    const selector = ".glass-float, .glass-float-2, .glass-float-3, .marquee-track, .gold-shine";
+    const selector =
+      ".glass-panel, .glass-panel-strong, .glass-hero, .glass-banner, .marquee-track, .gold-shine";
     const elements = Array.from(document.querySelectorAll<HTMLElement>(selector));
     if (elements.length === 0) return;
 

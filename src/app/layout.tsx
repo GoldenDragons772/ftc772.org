@@ -94,6 +94,7 @@ export default function RootLayout({
       </head>
 
       <body
+        suppressHydrationWarning
         className="bg-[#080807] font-body text-white antialiased overflow-x-clip min-h-[100svh] w-full relative"
       >
         <LiquidGlassFilters />

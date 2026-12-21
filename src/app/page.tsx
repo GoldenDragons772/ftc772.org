@@ -3,6 +3,7 @@ import Hero from "@/components/Hero";
 import FieldSplit from "@/components/FieldSplit";
 import PathCards from "@/components/PathCards";
 import RecentRobots from "@/components/RecentRobots";
+import InTheLab from "@/components/InTheLab";
 import TeamsNetwork from "@/components/TeamsNetwork";
 import OutreachSection from "@/components/OutreachSection";
 import FaqSection from "@/components/FaqSection";
@@ -26,6 +27,7 @@ export default function Home() {
           <PartnerMarquee />
           <FieldSplit />
           <RecentRobots />
+          <InTheLab />
           <PathCards />
           <TeamsNetwork />
           <OutreachSection />

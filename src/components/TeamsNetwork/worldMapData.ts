@@ -66,16 +66,16 @@ export const MAP_PIN_COORDS: MapPinCoord[] = [
     "count": 1,
     "label": "Canada · 1",
     "geo": [
-      -113.5,
-      53.5
+      -79.234,
+      43.773
     ],
     "badgePosition": "top",
     "labelOffsetX": -14,
     "labelOffsetY": -24,
-    "x": 234.6,
-    "y": 118,
-    "xPercent": 23.46,
-    "yPercent": 23.6,
+    "x": 304.1,
+    "y": 147.9,
+    "xPercent": 30.41,
+    "yPercent": 29.58,
     "arcPath": "M 291.2 179.0 Q 262.9 125.2 234.6 118"
   },
   {
@@ -180,7 +180,7 @@ export const COUNTRY_SUB_DOTS: CountrySubDot[] = [
     "countryId": "usa",
     "number": "11444",
     "name": "Garnet Squadron",
-    "location": "SC",
+    "location": "Columbia, SC",
     "x": 291.2,
     "y": 178.7
   },
@@ -188,31 +188,31 @@ export const COUNTRY_SUB_DOTS: CountrySubDot[] = [
     "countryId": "usa",
     "number": "30380",
     "name": "BitFlip",
-    "location": "SC",
-    "x": 289.5,
-    "y": 180.2
-  },
-  {
-    "countryId": "usa",
-    "number": "6168",
-    "name": "Maniacal Mechanics",
-    "location": "SC",
-    "x": 288.4,
-    "y": 176
-  },
-  {
-    "countryId": "usa",
-    "number": "24769",
-    "name": "TalonSkies",
-    "location": "SC",
+    "location": "Charleston, SC",
     "x": 293.2,
     "y": 182.6
   },
   {
     "countryId": "usa",
+    "number": "6168",
+    "name": "Maniacal Mechanics",
+    "location": "Rolla, MO",
+    "x": 267.1,
+    "y": 166.2
+  },
+  {
+    "countryId": "usa",
+    "number": "24769",
+    "name": "TalonSkies",
+    "location": "North Charleston, SC",
+    "x": 293.1,
+    "y": 182.3
+  },
+  {
+    "countryId": "usa",
     "number": "5064",
     "name": "Aperture Science",
-    "location": "NC",
+    "location": "Morganton, NC",
     "x": 295.7,
     "y": 173.2
   },
@@ -220,7 +220,7 @@ export const COUNTRY_SUB_DOTS: CountrySubDot[] = [
     "countryId": "usa",
     "number": "7149",
     "name": "ENFORCERS",
-    "location": "NJ",
+    "location": "Egg Harbor Township, NJ",
     "x": 312.9,
     "y": 159.6
   },
@@ -228,7 +228,7 @@ export const COUNTRY_SUB_DOTS: CountrySubDot[] = [
     "countryId": "usa",
     "number": "30355",
     "name": "Black Box",
-    "location": "WA",
+    "location": "Anacortes, WA",
     "x": 205.1,
     "y": 136.9
   },
@@ -236,7 +236,7 @@ export const COUNTRY_SUB_DOTS: CountrySubDot[] = [
     "countryId": "usa",
     "number": "16010",
     "name": "Astra Machina",
-    "location": "NE",
+    "location": "Omaha, NE",
     "x": 253.9,
     "y": 155
   },
@@ -244,7 +244,7 @@ export const COUNTRY_SUB_DOTS: CountrySubDot[] = [
     "countryId": "usa",
     "number": "22437",
     "name": "Demon Dogs",
-    "location": "NY",
+    "location": "Long Island City, NY",
     "x": 312.5,
     "y": 150.9
   },
@@ -252,7 +252,7 @@ export const COUNTRY_SUB_DOTS: CountrySubDot[] = [
     "countryId": "usa",
     "number": "25576",
     "name": "Voyager X",
-    "location": "TX",
+    "location": "Plano, TX",
     "x": 244.1,
     "y": 186.7
   },
@@ -260,15 +260,47 @@ export const COUNTRY_SUB_DOTS: CountrySubDot[] = [
     "countryId": "usa",
     "number": "365",
     "name": "MOE",
-    "location": "DE",
+    "location": "Wilmington, DE",
     "x": 309.4,
     "y": 161.9
+  },
+  {
+    "countryId": "usa",
+    "number": "8721",
+    "name": "Mighty Mechanics",
+    "location": "Forest Hills, NY",
+    "x": 314.8,
+    "y": 157.5
+  },
+  {
+    "countryId": "usa",
+    "number": "28124",
+    "name": "Electric Eagles",
+    "location": "Columbia, SC",
+    "x": 292.6,
+    "y": 178.4
+  },
+  {
+    "countryId": "usa",
+    "number": "24974",
+    "name": "Grippy Things",
+    "location": "Columbia, SC",
+    "x": 290.4,
+    "y": 180.6
+  },
+  {
+    "countryId": "usa",
+    "number": "753",
+    "name": "The GreenVillains",
+    "location": "Simpsonville, SC",
+    "x": 287.1,
+    "y": 176.8
   },
   {
     "countryId": "romania",
     "number": "20265",
     "name": "Heart of RoBots",
-    "location": "Bucharest",
+    "location": "Buzău",
     "x": 564.3,
     "y": 145.8
   },
@@ -284,7 +316,7 @@ export const COUNTRY_SUB_DOTS: CountrySubDot[] = [
     "countryId": "romania",
     "number": "19098",
     "name": "Eastern Foxes",
-    "location": "Cluj-Napoca",
+    "location": "Ploiești",
     "x": 557.4,
     "y": 138.6
   },
@@ -292,7 +324,7 @@ export const COUNTRY_SUB_DOTS: CountrySubDot[] = [
     "countryId": "romania",
     "number": "25538",
     "name": "ARRA",
-    "location": "Timișoara",
+    "location": "Pitești",
     "x": 552,
     "y": 141.7
   },
@@ -300,7 +332,7 @@ export const COUNTRY_SUB_DOTS: CountrySubDot[] = [
     "countryId": "romania",
     "number": "26075",
     "name": "Vampire Robotics",
-    "location": "Iași",
+    "location": "Bucharest",
     "x": 567,
     "y": 137.4
   }

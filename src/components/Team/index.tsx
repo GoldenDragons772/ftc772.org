@@ -179,10 +179,12 @@ function Team() {
         <div className="container relative z-10 max-w-[1400px] px-4 sm:px-6 lg:px-8 py-12 md:py-16 lg:py-20">
           <div className="mb-7 flex justify-center">
             <h2
-              className="glass-pill rounded-full px-6 py-2 text-sm sm:text-base font-semibold tracking-[0.26em] sm:tracking-[0.30em] text-yellow"
+              className="glass-pill inline-flex items-center justify-center rounded-full px-6 py-2 min-h-[38px] text-sm sm:text-base font-semibold text-yellow"
               style={smallCapsStyle}
             >
-              Captains
+              <span className="leading-[1.05] tracking-[0.26em] sm:tracking-[0.30em] -mr-[0.26em] sm:-mr-[0.30em] whitespace-nowrap [text-box:trim-both_ex_alphabetic]">
+                Captains
+              </span>
             </h2>
           </div>
 
@@ -233,10 +235,10 @@ function Team() {
                     return (
                       <div
                         key={idx}
-                        className={`inline-flex items-center justify-center min-h-[22px] rounded-full border ${style.bgClass} ${isLongBadge ? "px-2" : "px-2.5"} py-[4px] max-w-full`}
+                        className={`inline-flex items-center justify-center min-h-[22px] rounded-full border ${style.bgClass} ${isLongBadge ? "px-2.5" : "px-3"} py-1 max-w-full`}
                       >
                         <span
-                          className={`text-[11px] font-semibold ${isLongBadge ? "tracking-[0.03em]" : "tracking-[0.09em]"} leading-none whitespace-nowrap ${style.textClass}`}
+                          className={`text-[11px] font-semibold ${isLongBadge ? "tracking-[0.03em] -mr-[0.03em]" : "tracking-[0.09em] -mr-[0.09em]"} leading-[1.05] whitespace-nowrap [text-box:trim-both_ex_alphabetic] ${style.textClass}`}
                           style={smallCapsStyle}
                         >
                           {role}
@@ -251,10 +253,12 @@ function Team() {
 
           <div className="mt-14 mb-8 flex items-center gap-4 sm:gap-6">
             <h2
-              className="glass-pill rounded-full px-5 sm:px-6 py-2 text-sm sm:text-base font-semibold tracking-[0.22em] sm:tracking-[0.28em] text-yellow flex-shrink-0"
+              className="glass-pill inline-flex items-center justify-center rounded-full px-5 sm:px-6 py-2 min-h-[38px] text-sm sm:text-base font-semibold text-yellow flex-shrink-0"
               style={smallCapsStyle}
             >
-              Team Members
+              <span className="leading-[1.05] tracking-[0.22em] sm:tracking-[0.28em] -mr-[0.22em] sm:-mr-[0.28em] whitespace-nowrap [text-box:trim-both_ex_alphabetic]">
+                Team Members
+              </span>
             </h2>
             <div className="divider-eased h-[1px] flex-grow rounded-full" />
           </div>
@@ -300,10 +304,10 @@ function Team() {
                       return (
                         <div
                           key={idx}
-                          className={`inline-flex items-center justify-center min-h-[22px] rounded-full border ${style.bgClass} px-2.5 py-[4px]`}
+                          className={`inline-flex items-center justify-center min-h-[22px] rounded-full border ${style.bgClass} px-3 py-1`}
                         >
                           <span
-                            className={`text-[11px] font-semibold tracking-[0.09em] leading-none whitespace-nowrap ${style.textClass}`}
+                            className={`text-[11px] font-semibold tracking-[0.09em] -mr-[0.09em] leading-[1.05] whitespace-nowrap [text-box:trim-both_ex_alphabetic] ${style.textClass}`}
                             style={smallCapsStyle}
                           >
                             {role}
@@ -319,10 +323,12 @@ function Team() {
 
           <div className="mt-14 mb-8 flex items-center gap-4 sm:gap-6">
             <h2
-              className="glass-pill rounded-full px-5 sm:px-6 py-2 text-sm sm:text-base font-semibold tracking-[0.22em] sm:tracking-[0.28em] text-yellow flex-shrink-0"
+              className="glass-pill inline-flex items-center justify-center rounded-full px-5 sm:px-6 py-2 min-h-[38px] text-sm sm:text-base font-semibold text-yellow flex-shrink-0"
               style={smallCapsStyle}
             >
-              Alumni
+              <span className="leading-[1.05] tracking-[0.22em] sm:tracking-[0.28em] -mr-[0.22em] sm:-mr-[0.28em] whitespace-nowrap [text-box:trim-both_ex_alphabetic]">
+                Alumni
+              </span>
             </h2>
             <div className="divider-eased h-[1px] flex-grow rounded-full" />
           </div>
@@ -372,11 +378,13 @@ function Team() {
                         {isCaptain ? <span className="gold-shine">{user.name}</span> : user.name}
                       </div>
                       <span
-                        className={`font-num flex-shrink-0 rounded-[6px] ${user.gradYear === "26" ? "metallic-yellow" : "metallic-silver"
-                          } px-2 py-[3px] text-[10.5px] font-bold tracking-[0.06em] leading-none text-black border border-[rgba(255,255,255,0.4)] whitespace-nowrap`}
+                        className={`font-num inline-flex items-center justify-center flex-shrink-0 rounded-[6px] ${user.gradYear === "26" ? "metallic-yellow" : "metallic-silver"
+                          } px-2 py-1 min-h-[22px] text-[11px] font-bold text-black border border-[rgba(255,255,255,0.4)] whitespace-nowrap`}
                         style={smallCapsStyle}
                       >
-                        C/O &apos;{user.gradYear || "25"}
+                        <span className="leading-[1.05] tracking-[0.06em] -mr-[0.06em] [text-box:trim-both_cap_alphabetic]">
+                          C/O &apos;{user.gradYear || "25"}
+                        </span>
                       </span>
                     </div>
                     <div className="flex flex-wrap items-center content-start gap-1.5">
@@ -385,10 +393,10 @@ function Team() {
                         return (
                           <div
                             key={idx}
-                            className={`inline-flex items-center justify-center min-h-[22px] rounded-full border ${style.bgClass} px-2.5 py-[4px]`}
+                            className={`inline-flex items-center justify-center min-h-[22px] rounded-full border ${style.bgClass} px-3 py-1`}
                           >
                             <span
-                              className={`text-[11px] font-semibold tracking-[0.09em] leading-none whitespace-nowrap ${style.textClass}`}
+                              className={`text-[11px] font-semibold tracking-[0.09em] -mr-[0.09em] leading-[1.05] whitespace-nowrap [text-box:trim-both_ex_alphabetic] ${style.textClass}`}
                               style={smallCapsStyle}
                             >
                               {role}
@@ -445,26 +453,32 @@ function Team() {
                 </div>
                 {selectedMember.type === "captain" && (
                   <div
-                    className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full text-[10.5px] font-bold tracking-[0.14em] leading-none metallic-yellow text-black border border-white/50 whitespace-nowrap"
+                    className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 inline-flex items-center justify-center px-3 py-1 min-h-[22px] rounded-full text-[11px] font-bold metallic-yellow text-black border border-white/50 whitespace-nowrap"
                     style={smallCapsStyle}
                   >
-                    Captain
+                    <span className="leading-[1.05] tracking-[0.14em] -mr-[0.14em] [text-box:trim-both_ex_alphabetic]">
+                      Captain
+                    </span>
                   </div>
                 )}
                 {selectedMember.type === "member" && (
                   <div
-                    className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full text-[10.5px] font-bold tracking-[0.14em] leading-none bg-black/90 border border-white/20 text-white/90 whitespace-nowrap"
+                    className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 inline-flex items-center justify-center px-3 py-1 min-h-[22px] rounded-full text-[11px] font-bold bg-black/90 border border-white/20 text-white/90 whitespace-nowrap"
                     style={smallCapsStyle}
                   >
-                    Member
+                    <span className="leading-[1.05] tracking-[0.14em] -mr-[0.14em] [text-box:trim-both_ex_alphabetic]">
+                      Member
+                    </span>
                   </div>
                 )}
                 {selectedMember.type === "mentor" && (
                   <div
-                    className="font-num absolute -bottom-1.5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full text-[10.5px] font-bold tracking-[0.10em] leading-none metallic-silver text-black border border-white/40 whitespace-nowrap"
+                    className="font-num absolute -bottom-1.5 left-1/2 -translate-x-1/2 inline-flex items-center justify-center px-3 py-1 min-h-[22px] rounded-full text-[11px] font-bold metallic-silver text-black border border-white/40 whitespace-nowrap"
                     style={smallCapsStyle}
                   >
-                    C/O &apos;{selectedMember.gradYear || "25"}
+                    <span className="leading-[1.05] tracking-[0.10em] -mr-[0.10em] [text-box:trim-both_cap_alphabetic]">
+                      C/O &apos;{selectedMember.gradYear || "25"}
+                    </span>
                   </div>
                 )}
               </div>
@@ -487,10 +501,10 @@ function Team() {
                   return (
                     <div
                       key={idx}
-                      className={`inline-flex items-center justify-center min-h-[24px] rounded-full border ${style.bgClass} px-3.5 py-[5px]`}
+                      className={`inline-flex items-center justify-center min-h-[24px] rounded-full border ${style.bgClass} px-3.5 py-1`}
                     >
                       <span
-                        className={`text-[11px] font-bold tracking-[0.10em] leading-none whitespace-nowrap ${style.textClass}`}
+                        className={`text-[11px] font-bold tracking-[0.10em] -mr-[0.10em] leading-[1.05] whitespace-nowrap [text-box:trim-both_ex_alphabetic] ${style.textClass}`}
                         style={smallCapsStyle}
                       >
                         {role}
@@ -515,16 +529,16 @@ function Team() {
                 <button
                   type="button"
                   onClick={handlePrevMember}
-                  className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-white/15 bg-white/5 text-[11px] font-semibold tracking-[0.12em] text-gray-200 whitespace-nowrap hover:border-yellow/70 hover:text-yellow hover:bg-yellow/10 transition-colors"
+                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-white/15 bg-white/5 text-[11px] font-semibold tracking-[0.12em] text-gray-200 whitespace-nowrap hover:border-yellow/70 hover:text-yellow hover:bg-yellow/10 transition-colors"
                   style={smallCapsStyle}
                 >
                   <svg className="w-3.5 h-3.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" />
                   </svg>
-                  <span>Prev</span>
+                  <span className="leading-[1.05] [text-box:trim-both_ex_alphabetic]">Prev</span>
                 </button>
                 <span
-                  className="font-num text-[11px] font-semibold text-white/65 tracking-[0.14em] whitespace-nowrap"
+                  className="font-num text-[11px] font-semibold text-white/65 tracking-[0.14em] leading-[1.05] whitespace-nowrap [text-box:trim-both_cap_alphabetic]"
                   style={smallCapsStyle}
                 >
                   {selectedIndex + 1} of {allInteractiveMembers.length}
@@ -532,10 +546,10 @@ function Team() {
                 <button
                   type="button"
                   onClick={handleNextMember}
-                  className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-white/15 bg-white/5 text-[11px] font-semibold tracking-[0.12em] text-gray-200 whitespace-nowrap hover:border-yellow/70 hover:text-yellow hover:bg-yellow/10 transition-colors"
+                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-white/15 bg-white/5 text-[11px] font-semibold tracking-[0.12em] text-gray-200 whitespace-nowrap hover:border-yellow/70 hover:text-yellow hover:bg-yellow/10 transition-colors"
                   style={smallCapsStyle}
                 >
-                  <span>Next</span>
+                  <span className="leading-[1.05] [text-box:trim-both_ex_alphabetic]">Next</span>
                   <svg className="w-3.5 h-3.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
                   </svg>

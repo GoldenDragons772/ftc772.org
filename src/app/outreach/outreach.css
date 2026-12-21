@@ -9,7 +9,7 @@
   --or-text: rgb(96, 165, 250);
 }
 
-/* Harmonious central ambient veil over the shared global .animated-fluid-bg (no opaque cover or doubled corner glow) */
+/* Richer ambient gradient veil over the shared global background so hills sit subtly behind */
 .outreach-ambient-bg {
   position: fixed;
   inset: 0;
@@ -18,12 +18,19 @@
   min-height: 100svh;
   z-index: 0;
   pointer-events: none;
-  background: radial-gradient(
-    ellipse 72% 54% at 50% 48%,
-    rgba(var(--or-p-rgb), 0.055) 0%,
-    rgba(var(--or-s-rgb), 0.025) 45%,
-    rgba(8, 8, 7, 0) 80%
-  );
+  background:
+    radial-gradient(
+      ellipse 78% 60% at 50% 44%,
+      rgba(var(--or-p-rgb), 0.16) 0%,
+      rgba(var(--or-s-rgb), 0.09) 42%,
+      rgba(8, 8, 7, 0.24) 84%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(8, 8, 7, 0.34) 0%,
+      rgba(var(--or-p-rgb), 0.10) 50%,
+      rgba(var(--or-s-rgb), 0.14) 100%
+    );
 }
 
 /* Cubic-eased horizontal section rule driven by current initiative accent */

@@ -172,11 +172,11 @@ const Hero = () => {
                   run STEM workshops across South Carolina.
                 </p>
 
-                <div className="mt-8 flex flex-wrap gap-3 sm:gap-4">
-                  <Link href="/sponsor/" className="glass-btn-solid whitespace-nowrap max-sm:!px-5 max-sm:!py-3 max-sm:!text-xs">
-                    Support the Team <span className="text-base sm:text-lg" aria-hidden="true">→</span>
+                <div className="mt-8 flex flex-wrap items-center gap-3 sm:gap-4">
+                  <Link href="/sponsor/" className="glass-btn-solid !leading-none whitespace-nowrap max-sm:!px-5 max-sm:!py-3.5 max-sm:!text-xs">
+                    Support the Team <span className="text-base sm:text-lg leading-none" aria-hidden="true">→</span>
                   </Link>
-                  <Link href="/robot/" className="glass-btn-ghost whitespace-nowrap max-sm:!px-5 max-sm:!py-3 max-sm:!text-xs">
+                  <Link href="/robot/" className="glass-btn-ghost !leading-none whitespace-nowrap max-sm:!px-5 max-sm:!py-3.5 max-sm:!text-xs">
                     See Our Robots
                   </Link>
                 </div>
@@ -224,6 +224,7 @@ const Hero = () => {
                         alt={img.alt}
                         fill
                         priority={i === 0}
+                        loading={i === 0 ? undefined : "eager"}
                         className={`object-cover transition-transform duration-[1100ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
                           currentSlide === i ? "scale-100" : "scale-[1.06]"
                         }`}

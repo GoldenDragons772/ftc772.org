@@ -59,8 +59,94 @@ export default function OutreachPage() {
         {/* ─── INITIATIVE I: LearnFIRST ─── */}
         <section
           id="learnfirst"
-          className="relative flex min-h-[88svh] items-center justify-center overflow-x-clip bg-transparent pt-28 pb-20 select-none scroll-mt-32 min-[1280px]:scroll-mt-24"
+          className="relative flex min-h-[88svh] items-center justify-center overflow-hidden bg-transparent pt-28 pb-20 select-none scroll-mt-24"
         >
+          {/* ─── LearnFIRST Hero Background Splash Art ─── */}
+          {/* Top-Left Red Fluid Splash & Interlocking Gears */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-0 left-0 w-[200px] sm:w-[400px] lg:w-[500px] h-[200px] sm:h-[400px] lg:h-[500px] z-0"
+          >
+            <svg
+              className="absolute top-0 left-0 w-[180px] sm:w-[360px] lg:w-[440px] drop-shadow-[0_15px_35px_rgba(229,34,67,0.38)]"
+              viewBox="0 0 500 500"
+              fill="#E52243"
+              fillOpacity={0.88}
+            >
+              <path d="M0,0 L500,0 C450,110 320,60 260,180 C200,300 130,340 0,440 Z" />
+            </svg>
+            <svg
+              className="hidden sm:block absolute top-8 left-6 w-28 h-28 text-black/35 motion-safe:animate-[spin_40s_linear_infinite]"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+            >
+              <path d="M12 15.5A3.5 3.5 0 0 1 8.5 12 3.5 3.5 0 0 1 12 8.5a3.5 3.5 0 0 1 3.5 3.5 3.5 3.5 0 0 1-3.5 3.5m7.43-2.92c.04-.3.07-.61.07-.92 0-.31-.03-.62-.07-.92l2.09-1.63c.19-.15.24-.42.12-.64l-2-3.46c-.12-.22-.39-.31-.61-.22l-2.49 1c-.52-.39-1.06-.73-1.69-.98l-.37-2.65A.506.506 0 0 0 13.5 2h-4c-.25 0-.46.18-.5.42l-.37 2.65c-.63.25-1.17.59-1.69.98l-2.49-1c-.22-.09-.49 0-.61.22l-2 3.46c-.13.22-.07.49.12.64L4.05 11.66c-.04.3-.07.61-.07.92 0 .31.03.62.07.92L1.96 15.13c-.19.15-.24.42-.12.64l2 3.46c.12.22.39.31.61.22l2.49-1c.52.39 1.06.73 1.69.98l.37 2.65c.04.24.25.42.5.42h4c.25 0 .46-.18.5-.42l.37-2.65c.63-.25 1.17-.59 1.69-.98l2.49 1c.22.09.49 0 .61-.22l2-3.46c.12-.22.07-.49-.12-.64l-2.09-1.63Z" />
+            </svg>
+            <svg
+              className="hidden sm:block absolute top-24 left-36 w-20 h-20 text-black/30 motion-safe:animate-[spin_30s_linear_infinite_reverse]"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+            >
+              <path d="M12 15.5A3.5 3.5 0 0 1 8.5 12 3.5 3.5 0 0 1 12 8.5a3.5 3.5 0 0 1 3.5 3.5 3.5 3.5 0 0 1-3.5 3.5m7.43-2.92c.04-.3.07-.61.07-.92 0-.31-.03-.62-.07-.92l2.09-1.63c.19-.15.24-.42.12-.64l-2-3.46c-.12-.22-.39-.31-.61-.22l-2.49 1c-.52-.39-1.06-.73-1.69-.98l-.37-2.65A.506.506 0 0 0 13.5 2h-4c-.25 0-.46.18-.5.42l-.37 2.65c-.63.25-1.17.59-1.69.98l-2.49-1c-.22-.09-.49 0-.61.22l-2 3.46c-.13.22-.07.49.12.64L4.05 11.66c-.04.3-.07.61-.07.92 0 .31.03.62.07.92L1.96 15.13c-.19.15-.24.42-.12.64l2 3.46c.12.22.39.31.61.22l2.49-1c.52.39 1.06.73 1.69.98l.37 2.65c.04.24.25.42.5.42h4c.25 0 .46-.18.5-.42l.37-2.65c.63-.25 1.17-.59 1.69-.98l2.49 1c.22.09.49 0 .61-.22l2-3.46c.12-.22.07-.49-.12-.64l-2.09-1.63Z" />
+            </svg>
+          </div>
+
+          {/* Top-Right Subtle Industrial Gear */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-4 right-4 w-56 h-56 opacity-15 z-0 hidden md:block"
+          >
+            <svg
+              className="w-48 h-48 text-white/50 ml-auto motion-safe:animate-[spin_60s_linear_infinite]"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+            >
+              <path d="M12 15.5A3.5 3.5 0 0 1 8.5 12 3.5 3.5 0 0 1 12 8.5a3.5 3.5 0 0 1 3.5 3.5 3.5 3.5 0 0 1-3.5 3.5m7.43-2.92c.04-.3.07-.61.07-.92 0-.31-.03-.62-.07-.92l2.09-1.63c.19-.15.24-.42.12-.64l-2-3.46c-.12-.22-.39-.31-.61-.22l-2.49 1c-.52-.39-1.06-.73-1.69-.98l-.37-2.65A.506.506 0 0 0 13.5 2h-4c-.25 0-.46.18-.5.42l-.37 2.65c-.63.25-1.17.59-1.69.98l-2.49-1c-.22-.09-.49 0-.61.22l-2 3.46c-.13.22-.07.49.12.64L4.05 11.66c-.04.3-.07.61-.07.92 0 .31.03.62.07.92L1.96 15.13c-.19.15-.24.42-.12.64l2 3.46c.12.22.39.31.61.22l2.49-1c.52.39 1.06.73 1.69.98l.37 2.65c.04.24.25.42.5.42h4c.25 0 .46-.18.5-.42l.37-2.65c.63-.25 1.17-.59 1.69-.98l2.49 1c.22.09.49 0 .61-.22l2-3.46c.12-.22.07-.49-.12-.64l-2.09-1.63Z" />
+            </svg>
+          </div>
+
+          {/* Bottom-Right Blue Fluid Splash & Gear */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-0 right-0 w-[200px] sm:w-[400px] lg:w-[500px] h-[200px] sm:h-[400px] lg:h-[500px] z-0"
+          >
+            <svg
+              className="absolute bottom-0 right-0 w-[180px] sm:w-[360px] lg:w-[440px] drop-shadow-[0_-15px_35px_rgba(0,112,210,0.38)]"
+              viewBox="0 0 500 500"
+              fill="#0070D2"
+              fillOpacity={0.88}
+              style={{ transform: "scaleX(-1) scaleY(-1)" }}
+            >
+              <path d="M0,0 L500,0 C450,110 320,60 260,180 C200,300 130,340 0,440 Z" />
+            </svg>
+            <svg
+              className="hidden sm:block absolute bottom-8 right-8 w-24 h-24 text-black/35 motion-safe:animate-[spin_35s_linear_infinite]"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+            >
+              <path d="M12 15.5A3.5 3.5 0 0 1 8.5 12 3.5 3.5 0 0 1 12 8.5a3.5 3.5 0 0 1 3.5 3.5 3.5 3.5 0 0 1-3.5 3.5m7.43-2.92c.04-.3.07-.61.07-.92 0-.31-.03-.62-.07-.92l2.09-1.63c.19-.15.24-.42.12-.64l-2-3.46c-.12-.22-.39-.31-.61-.22l-2.49 1c-.52-.39-1.06-.73-1.69-.98l-.37-2.65A.506.506 0 0 0 13.5 2h-4c-.25 0-.46.18-.5.42l-.37 2.65c-.63.25-1.17.59-1.69.98l-2.49-1c-.22-.09-.49 0-.61.22l-2 3.46c-.13.22-.07.49.12.64L4.05 11.66c-.04.3-.07.61-.07.92 0 .31.03.62.07.92L1.96 15.13c-.19.15-.24.42-.12.64l2 3.46c.12.22.39.31.61.22l2.49-1c.52.39 1.06.73 1.69.98l.37 2.65c.04.24.25.42.5.42h4c.25 0 .46-.18.5-.42l.37-2.65c.63-.25 1.17-.59 1.69-.98l2.49 1c.22.09.49 0 .61-.22l2-3.46c.12-.22.07-.49-.12-.64l-2.09-1.63Z" />
+            </svg>
+          </div>
+
+          {/* Bottom-Left STEM Line-Art Doodles */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-10 left-10 z-0 hidden md:block w-80 h-80 opacity-65"
+          >
+            <svg className="absolute bottom-44 left-12 w-16 h-16 text-[#FFBA24]/75" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-1 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" />
+              <path d="M9 18h6" />
+              <path d="M10 22h4" />
+            </svg>
+            <svg className="absolute bottom-4 left-4 w-32 h-32 text-white/60 drop-shadow-[0_10px_24px_rgba(0,0,0,0.6)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="3" y="11" width="18" height="10" rx="2" />
+              <circle cx="12" cy="5" r="2" />
+              <path d="M12 7v4" />
+              <line x1="8" y1="16" x2="8" y2="16.01" />
+              <line x1="16" y1="16" x2="16" y2="16.01" />
+              <circle cx="12" cy="5" r="1.2" fill="#E52243" stroke="none" />
+            </svg>
+          </div>
           {/* ─── CENTRAL HERO CONTENT ─── */}
           <div className="relative z-10 mx-auto flex max-w-5xl flex-col items-center px-4 text-center">
             {/* Initiative I Tagline Badge */}
@@ -378,7 +464,7 @@ export default function OutreachPage() {
         {/* ─── INITIATIVE II: #FIRSTLikeaGirl ─── */}
         <section
           id="first-like-a-girl"
-          className="relative py-20 sm:py-28 bg-transparent text-white overflow-x-clip scroll-mt-32 min-[1280px]:scroll-mt-24"
+          className="relative py-20 sm:py-28 bg-transparent text-white overflow-x-clip scroll-mt-24"
         >
           <div className="container mx-auto px-4 max-w-6xl relative z-10">
             {/* Header & Official Logo Lockup Showcase */}
@@ -803,7 +889,7 @@ export default function OutreachPage() {
         {/* ─── INITIATIVE III: M.E. FIRST ─── */}
         <section
           id="me-first"
-          className="relative py-20 sm:py-28 bg-transparent text-white overflow-x-clip scroll-mt-32 min-[1280px]:scroll-mt-24"
+          className="relative py-20 sm:py-28 bg-transparent text-white overflow-x-clip scroll-mt-24"
         >
           <div className="container mx-auto px-4 max-w-6xl relative z-10">
             {/* Header & M.E. FIRST Lockup */}
@@ -1062,7 +1148,7 @@ export default function OutreachPage() {
         {/* ─── INITIATIVE IV: ORIGINAL CHILDREN'S BOOK ─── */}
         <section
           id="childrens-book"
-          className="relative py-20 sm:py-28 bg-transparent text-white overflow-x-clip scroll-mt-32 min-[1280px]:scroll-mt-24"
+          className="relative py-20 sm:py-28 bg-transparent text-white overflow-x-clip scroll-mt-24"
         >
           <div className="container mx-auto px-4 max-w-6xl relative z-10">
             {/* Unboxed Plain-Text Heading Directly on Background */}
@@ -1255,7 +1341,7 @@ export default function OutreachPage() {
         {/* ─── INITIATIVE V: ROBOT SHOWCASES ─── */}
         <section
           id="robot-showcases"
-          className="relative py-20 sm:py-28 bg-transparent text-white overflow-x-clip scroll-mt-32 min-[1280px]:scroll-mt-24"
+          className="relative py-20 sm:py-28 bg-transparent text-white overflow-x-clip scroll-mt-24"
         >
           <div className="container mx-auto px-4 max-w-6xl relative z-10">
             {/* Unboxed Plain-Text Heading Directly on Background */}

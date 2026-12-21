@@ -328,14 +328,14 @@ export default function MediaPage() {
             {filteredAndSortedMedia.map((item, itemIdx) => {
               const isYouTube = item.type === "youtube";
               const isPlaying = inlinePlayingId === item.id;
-              const isAboveFold = itemIdx < 3;
+              const isAboveFold = itemIdx < 10;
 
               if (isYouTube) {
                 return (
                   <div
                     key={item.id}
                     data-iso-date={item.isoDate}
-                    className="media-collage-card inline-block w-full align-top glass-panel relative overflow-hidden rounded-[26px] transition-all duration-300 hover:border-red-500/50 hover:shadow-[0_20px_45px_rgba(239,68,68,0.2)] group"
+                    className="media-collage-card inline-block w-full align-top glass-panel relative overflow-hidden rounded-[26px] transition-[border-color,box-shadow] duration-200 ease-out hover:border-red-500/50 hover:shadow-[0_20px_45px_rgba(239,68,68,0.2)] group"
                   >
                     {/* Video / Player Container */}
                     <div className="relative aspect-video w-full overflow-hidden bg-black">
@@ -484,7 +484,7 @@ export default function MediaPage() {
                 <div
                   key={item.id}
                   data-iso-date={item.isoDate}
-                  className="media-collage-card inline-block w-full align-top glass-panel relative overflow-hidden rounded-[26px] transition-all duration-300 hover:border-pink-500/50 hover:shadow-[0_20px_45px_rgba(236,72,153,0.2)] group"
+                  className="media-collage-card inline-block w-full align-top glass-panel relative overflow-hidden rounded-[26px] transition-[border-color,box-shadow] duration-200 ease-out hover:border-pink-500/50 hover:shadow-[0_20px_45px_rgba(236,72,153,0.2)] group"
                 >
                   {/* Clickable Image leading to Instagram */}
                   <a
@@ -505,7 +505,7 @@ export default function MediaPage() {
                       <div className="scrim-top-eased absolute inset-x-0 top-0 h-1/4 pointer-events-none" />
 
                       {/* Platform Badge */}
-                      <span className="absolute top-3 right-3 rounded-full bg-gradient-to-r from-purple-600 to-pink-600 px-2.5 py-1 font-sans text-[11px] font-semibold [font-variant-caps:all-small-caps] tracking-[0.08em] text-white shadow-md flex items-center gap-1 whitespace-nowrap">
+                      <span className="absolute top-3 right-3 rounded-full bg-pink-700 px-2.5 py-1 font-sans text-[11px] font-semibold [font-variant-caps:all-small-caps] tracking-[0.08em] text-white shadow-md flex items-center gap-1 whitespace-nowrap">
                         Instagram
                       </span>
 

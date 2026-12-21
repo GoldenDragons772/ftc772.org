@@ -85,12 +85,12 @@ const PathCards = () => {
 
               <div className="relative z-10 flex items-start justify-between gap-3">
                 <span
-                  className="text-[12px] font-semibold tracking-[0.14em] text-white/55 transition-colors duration-700 group-hover:text-black/75"
+                  className="text-[12px] font-semibold tracking-[0.14em] text-white/55 transition-colors duration-200 ease-out group-hover:text-black/75"
                   style={{ fontVariantCaps: "all-small-caps" }}
                 >
                   {path.tag}
                 </span>
-                <div className="path-arrow relative z-20 flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white/75 transition-all duration-500 group-hover:border-black/30 group-hover:bg-black group-hover:text-[#FFBA24] group-hover:shadow-[0_4px_24px_rgba(0,0,0,0.45)]">
+                <div className="path-arrow relative z-20 flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white/75 transition-[background-color,border-color,color,box-shadow] duration-200 ease-out group-hover:border-black/30 group-hover:bg-black group-hover:text-[#FFBA24] group-hover:shadow-[0_4px_24px_rgba(0,0,0,0.45)]">
                   <svg
                     width="18"
                     height="18"
@@ -100,7 +100,7 @@ const PathCards = () => {
                     strokeWidth="2.4"
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    className="transform origin-center transition-transform duration-500 ease-out group-hover:-rotate-45"
+                    className="transform origin-center transition-transform duration-200 ease-out group-hover:-rotate-45"
                   >
                     <line x1="5" y1="12" x2="19" y2="12" />
                     <polyline points="12 5 19 12 12 19" />
@@ -109,12 +109,12 @@ const PathCards = () => {
               </div>
               <div className="relative z-10">
                 <h3
-                  className="mb-3 text-[clamp(1.45rem,6vw,1.9rem)] md:text-[1.4rem] lg:text-[1.75rem] xl:text-[2.15rem] lowercase leading-[1.12] tracking-[0.06em] text-white transition-colors duration-700 group-hover:text-black drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)] group-hover:drop-shadow-none overflow-visible pr-2"
+                  className="mb-3 text-[clamp(1.45rem,6vw,1.9rem)] md:text-[1.4rem] lg:text-[1.75rem] xl:text-[2.15rem] lowercase leading-[1.12] tracking-[0.06em] text-white transition-colors duration-200 ease-out group-hover:text-black drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)] group-hover:drop-shadow-none overflow-visible pr-2"
                   style={{ fontFamily: '"Supercharge Expand", sans-serif' }}
                 >
                   {path.title.toLowerCase()}
                 </h3>
-                <p className="text-sm leading-relaxed text-white/70 transition-colors duration-700 group-hover:text-black/85 group-hover:font-medium drop-shadow-[0_1px_8px_rgba(0,0,0,0.95)] group-hover:drop-shadow-none">
+                <p className="text-sm leading-relaxed text-white/70 transition-colors duration-200 ease-out group-hover:text-black/85 group-hover:font-medium drop-shadow-[0_1px_8px_rgba(0,0,0,0.95)] group-hover:drop-shadow-none">
                   {path.description}
                 </p>
               </div>
